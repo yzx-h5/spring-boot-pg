@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.book.store.mapper.UserMapper">
+
+    <insert id="insert" keyColumn="id" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">id,</if>
+                <if test="identity != null and identity != ''">identity,</if>
+                <if test="username != null and username != ''">username,</if>
+                <if test="password != null and password != ''">password,</if>
+                <if test="nickname != null and nickname != ''">nickname,</if>
+                <if test="pic != null and pic != ''">pic,</if>
+                <if test="phone != null and phone != ''">phone,</if>
+                <if test="email != null and email != ''">email,</if>
+                <if test="address != null and address != ''">address,</if>
+                <if test="sex != null and sex != ''">sex,</if>
+                <if test="createTime != null">create_time,</if>
+                <if test="createUserId != null">create_user_id,</if>
+                <if test="updateTime != null">update_time,</if>
+                <if test="updateUserId != null">update_user_id,</if>
+                <if test="deleted != null">deleted,</if>
+                <if test="remark != null and remark != ''">remark,</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">#{id},</if>
+                <if test="identity != null and identity != ''">#{identity},</if>
+                <if test="username != null and username != ''">#{username},</if>
+                <if test="password != null and password != ''">#{password},</if>
+                <if test="nickname != null and nickname != ''">#{nickname},</if>
+                <if test="pic != null and pic != ''">#{pic},</if>
+                <if test="phone != null and phone != ''">#{phone},</if>
+                <if test="email != null and email != ''">#{email},</if>
+                <if test="address != null and address != ''">#{address},</if>
+                <if test="sex != null and sex != ''">#{sex},</if>
+                <if test="createTime != null">#{createTime},</if>
+                <if test="createUserId != null">#{createUserId},</if>
+                <if test="updateTime != null">#{updateTime},</if>
+                <if test="updateUserId != null">#{updateUserId},</if>
+                <if test="deleted != null">#{deleted},</if>
+                <if test="remark != null and remark != ''">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="update">
+        UPDATE user SET
+        <trim suffixOverrides=",">
+            <if test="id != null">
+                id = #{id},
+            </if>
+            <if test="identity != null and identity != ''">
+                identity = #{identity},
+            </if>
+            <if test="username != null and username != ''">
+                username = #{username},
+            </if>
+            <if test="password != null and password != ''">
+                password = #{password},
+            </if>
+            <if test="nickname != null and nickname != ''">
+                nickname = #{nickname},
+            </if>
+            <if test="pic != null and pic != ''">
+                pic = #{pic},
+            </if>
+            <if test="phone != null and phone != ''">
+                phone = #{phone},
+            </if>
+            <if test="email != null and email != ''">
+                email = #{email},
+            </if>
+            <if test="address != null and address != ''">
+                address = #{address},
+            </if>
+            <if test="sex != null and sex != ''">
+                sex = #{sex},
+            </if>
+            <if test="createTime != null">
+                create_time = #{createTime},
+            </if>
+            <if test="createUserId != null">
+                create_user_id = #{createUserId},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+            <if test="updateUserId != null">
+                update_user_id = #{updateUserId},
+            </if>
+            <if test="deleted != null">
+                deleted = #{deleted},
+            </if>
+            <if test="remark != null and remark != ''">
+                remark = #{remark},
+            </if>
+        </trim>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        UPDATE user SET deleted = 1 WHERE id IN (<foreach collection="collection" item="id" separator=",">#{id}</foreach>)
+    </delete>
+
+    <select id="list" resultType="com.book.store.entity.User">
+        SELECT * FROM user WHERE !deleted
+            <if test="id != null">
+                AND id = #{id}
+            </if>
+            <if test="identity != null and identity != ''">
+                AND identity = #{identity}
+            </if>
+            <if test="username != null and username != ''">
+                AND username = #{username}
+            </if>
+            <if test="password != null and password != ''">
+                AND password = #{password}
+            </if>
+            <if test="nickname != null and nickname != ''">
+                AND nickname = #{nickname}
+            </if>
+            <if test="pic != null and pic != ''">
+                AND pic = #{pic}
+            </if>
+            <if test="phone != null and phone != ''">
+                AND phone = #{phone}
+            </if>
+            <if test="email != null and email != ''">
+                AND email = #{email}
+            </if>
+            <if test="address != null and address != ''">
+                AND address = #{address}
+            </if>
+            <if test="sex != null and sex != ''">
+                AND sex = #{sex}
+            </if>
+            <if test="createTime != null">
+                AND create_time = #{createTime}
+            </if>
+            <if test="createUserId != null">
+                AND create_user_id = #{createUserId}
+            </if>
+            <if test="updateTime != null">
+                AND update_time = #{updateTime}
+            </if>
+            <if test="updateUserId != null">
+                AND update_user_id = #{updateUserId}
+            </if>
+            <if test="deleted != null">
+                AND deleted = #{deleted}
+            </if>
+            <if test="remark != null and remark != ''">
+                AND remark = #{remark}
+            </if>
+    </select>
+
+    <select id="selectOne" resultType="com.book.store.entity.User">
+        SELECT * FROM user WHERE !deleted AND id = #{id}
+    </select>
+</mapper>

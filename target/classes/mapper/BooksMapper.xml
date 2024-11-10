@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.book.store.mapper.BooksMapper">
+
+    <insert id="insert" keyColumn="id" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO books
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">id,</if>
+                <if test="name != null and name != ''">name,</if>
+                <if test="author != null and author != ''">author,</if>
+                <if test="type != null and type != ''">type,</if>
+                <if test="price != null">price,</if>
+                <if test="historyPrice != null">history_price,</if>
+                <if test="cover != null and cover != ''">cover,</if>
+                <if test="folio != null and folio != ''">folio,</if>
+                <if test="introduction != null and introduction != ''">introduction,</if>
+                <if test="stock != null">stock,</if>
+                <if test="code != null and code != ''">code,</if>
+                <if test="createTime != null">create_time,</if>
+                <if test="createUserId != null">create_user_id,</if>
+                <if test="updateTime != null">update_time,</if>
+                <if test="updateUserId != null">update_user_id,</if>
+                <if test="deleted != null">deleted,</if>
+                <if test="remark != null and remark != ''">remark,</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">#{id},</if>
+                <if test="name != null and name != ''">#{name},</if>
+                <if test="author != null and author != ''">#{author},</if>
+                <if test="type != null and type != ''">#{type},</if>
+                <if test="price != null">#{price},</if>
+                <if test="historyPrice != null">#{historyPrice},</if>
+                <if test="cover != null and cover != ''">#{cover},</if>
+                <if test="folio != null and folio != ''">#{folio},</if>
+                <if test="introduction != null and introduction != ''">#{introduction},</if>
+                <if test="stock != null">#{stock},</if>
+                <if test="code != null and code != ''">#{code},</if>
+                <if test="createTime != null">#{createTime},</if>
+                <if test="createUserId != null">#{createUserId},</if>
+                <if test="updateTime != null">#{updateTime},</if>
+                <if test="updateUserId != null">#{updateUserId},</if>
+                <if test="deleted != null">#{deleted},</if>
+                <if test="remark != null and remark != ''">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="update">
+        UPDATE books SET
+        <trim suffixOverrides=",">
+            <if test="id != null">
+                id = #{id},
+            </if>
+            <if test="name != null and name != ''">
+                name = #{name},
+            </if>
+            <if test="author != null and author != ''">
+                author = #{author},
+            </if>
+            <if test="type != null and type != ''">
+                type = #{type},
+            </if>
+            <if test="price != null">
+                price = #{price},
+            </if>
+            <if test="historyPrice != null">
+                history_price = #{historyPrice},
+            </if>
+            <if test="cover != null and cover != ''">
+                cover = #{cover},
+            </if>
+            <if test="folio != null and folio != ''">
+                folio = #{folio},
+            </if>
+            <if test="introduction != null and introduction != ''">
+                introduction = #{introduction},
+            </if>
+            <if test="stock != null">
+                stock = #{stock},
+            </if>
+            <if test="code != null and code != ''">
+                code = #{code},
+            </if>
+            <if test="createTime != null">
+                create_time = #{createTime},
+            </if>
+            <if test="createUserId != null">
+                create_user_id = #{createUserId},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+            <if test="updateUserId != null">
+                update_user_id = #{updateUserId},
+            </if>
+            <if test="deleted != null">
+                deleted = #{deleted},
+            </if>
+            <if test="remark != null and remark != ''">
+                remark = #{remark},
+            </if>
+        </trim>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        UPDATE books SET deleted = 1 WHERE id IN (<foreach collection="collection" item="id" separator=",">#{id}</foreach>)
+    </delete>
+
+    <select id="list" resultType="com.book.store.entity.Books">
+        SELECT * FROM books WHERE !deleted
+            <if test="id != null">
+                AND id = #{id}
+            </if>
+            <if test="name != null and name != ''">
+                AND name = #{name}
+            </if>
+            <if test="author != null and author != ''">
+                AND author = #{author}
+            </if>
+            <if test="type != null and type != ''">
+                AND type = #{type}
+            </if>
+            <if test="price != null">
+                AND price = #{price}
+            </if>
+            <if test="historyPrice != null">
+                AND history_price = #{historyPrice}
+            </if>
+            <if test="cover != null and cover != ''">
+                AND cover = #{cover}
+            </if>
+            <if test="folio != null and folio != ''">
+                AND folio = #{folio}
+            </if>
+            <if test="introduction != null and introduction != ''">
+                AND introduction = #{introduction}
+            </if>
+            <if test="stock != null">
+                AND stock = #{stock}
+            </if>
+            <if test="code != null and code != ''">
+                AND code = #{code}
+            </if>
+            <if test="createTime != null">
+                AND create_time = #{createTime}
+            </if>
+            <if test="createUserId != null">
+                AND create_user_id = #{createUserId}
+            </if>
+            <if test="updateTime != null">
+                AND update_time = #{updateTime}
+            </if>
+            <if test="updateUserId != null">
+                AND update_user_id = #{updateUserId}
+            </if>
+            <if test="deleted != null">
+                AND deleted = #{deleted}
+            </if>
+            <if test="remark != null and remark != ''">
+                AND remark = #{remark}
+            </if>
+    </select>
+
+    <select id="selectOne" resultType="com.book.store.entity.Books">
+        SELECT * FROM books WHERE !deleted AND id = #{id}
+    </select>
+</mapper>
