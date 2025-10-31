@@ -12,7 +12,8 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
         "repository",
         "entity",
         "dto",
-        "exception"
+        "exception",
+        "config"
 })
 @EnableJpaRepositories(basePackages = "repository")
 @EntityScan(basePackages = "entity")
