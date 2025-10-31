@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: spring-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: root          # 设置用户名
+      POSTGRES_PASSWORD: Yzx1999  # 设置密码
+      POSTGRES_DB: nest              # 初始化数据库名
+    ports:
+      - "5432:5432"                  # 映射端口（主机:容器）
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data  # 持久化数据
+    networks:
+      - pg_network
+
+networks:
+  pg_network:
+    driver: bridge
