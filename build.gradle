@@ -27,33 +27,36 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    compileOnly 'javax.servlet:javax.servlet-api:4.0.1'
     implementation 'org.apache.pdfbox:pdfbox:2.0.30'
 
-    // 添加 Jackson
+    // Jackson
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.15.2'
     implementation 'com.fasterxml.jackson.core:jackson-core:2.15.2'
     implementation 'com.fasterxml.jackson.core:jackson-annotations:2.15.2'
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-
-    // 根据需要添加 Spring Cloud 组件,例如:
-    // implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
-    // implementation 'org.springframework.cloud:spring-cloud-starter-config'
-    // implementation 'org.springframework.cloud:spring-cloud-starter-gateway'
 
     // PostgreSQL 驱动和 JPA
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     runtimeOnly 'org.postgresql:postgresql'
 
-    //Spring Data Redis
+    // Spring Data Redis
     implementation 'org.springframework.boot:spring-boot-starter-data-redis'
-    implementation 'io.lettuce:lettuce-core'  // Lettuce 是 Spring Boot 默认 Redis 客户端
+    implementation 'io.lettuce:lettuce-core'
 
     // 参数校验
     implementation 'org.springframework.boot:spring-boot-starter-validation'
 
-    // Spring Boot Actuator - 健康检查和监控
+    // Spring Boot Actuator
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    // ============ JWT 认证相关依赖 ============
+    // Spring Security
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+
+    // JWT 依赖 (使用最新版本 0.12.3，兼容 Spring Boot 3)
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.3'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.3'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.3'
+    // ========================================
 }
 
 dependencyManagement {

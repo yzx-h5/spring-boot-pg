@@ -5,22 +5,26 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
+/**
+ * @author juci
+ */
 @SpringBootApplication(scanBasePackages = {
-        "com.example.app",
-        "controller",
-        "service",
-        "repository",
-        "entity",
-        "dto",
-        "exception",
-        "config"
+    "com.example.app",
+    "controller",
+    "service",
+    "repository",
+    "entity",
+    "dto",
+    "exception",
+    "config",
+    "util"
 })
 @EnableJpaRepositories(basePackages = "repository")
 @EntityScan(basePackages = "entity")
 public class ExtractionResultsApplication {
 
-    public static void main(String[] args) {
-        SpringApplication.run(ExtractionResultsApplication.class, args);
-    }
+  public static void main(String[] args) {
+    SpringApplication.run(ExtractionResultsApplication.class, args);
+  }
 
 }

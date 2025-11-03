@@ -55,10 +55,10 @@ public class UserController {
         List<UserDTO> users = userService.getAllUsers();
         return ResponseEntity.ok(users);
     }
-
     /**
      * 分页获取用户
-     * GET /api/users/page?page=0&size=10&sortBy=createdAt&direction=DESC
+     * GET /api/users/page?page=0&size=10&s
+ortBy=createdAt&direction=DESC
      */
     @GetMapping("/page")
     public ResponseEntity<Page<UserDTO>> getUsersPage(
