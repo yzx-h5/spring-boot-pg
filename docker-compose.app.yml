@@ -9,7 +9,7 @@ services:
       - "8080:8080"
     environment:
       - SPRING_PROFILES_ACTIVE=prod
-      - DB_URL=jdbc:postgresql://spring-postgres:5432/nest?sslmode=disable
+      - DB_URL=jdbc:postgresql://postgres:5432/nest?sslmode=disable
       - DB_USERNAME=root
       - DB_PASSWORD=Yzx1999
       - REDIS_HOST=spring-redis
@@ -23,7 +23,7 @@ services:
       spring-redis:
         condition: service_started
     healthcheck:
-      test: ["CMD-SHELL", "curl -fs http://localhost:8080/api/health/alive || exit 1"]
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/health/alive"]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -31,4 +31,4 @@ services:
 
 networks:
   app_network:
-    external: true   # ✅ 复用原网络（第一次部署创建的 app_network）
+    external: true
