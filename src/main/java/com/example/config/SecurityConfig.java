@@ -60,6 +60,8 @@ public class SecurityConfig {
             .accessDeniedHandler(restAccessDeniedHandler))
         .authorizeHttpRequests(auth -> auth
             .requestMatchers("/api/auth/**", "/actuator/**").permitAll()
+            // PDF 提取接口放行（公开访问）
+            .requestMatchers("/uploadPdf").permitAll()
             // Swagger/OpenAPI 文档路径放行
             .requestMatchers(
                 "/v3/api-docs/**",
