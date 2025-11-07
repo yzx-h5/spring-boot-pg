@@ -4,6 +4,11 @@ import com.example.dto.CreateUserRequest;
 import com.example.dto.UpdateUserRequest;
 import com.example.dto.UserDTO;
 import com.example.entity.User;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -21,6 +26,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/api/users")
+@Tag(name = "用户管理", description = "用户的增删改查接口")
 public class UserController {
 
     @Autowired
@@ -31,6 +37,8 @@ public class UserController {
      * POST /api/users
      */
     @PostMapping
+    @Operation(summary = "创建用户", description = "创建一个新用户")
+    @ApiResponse(responseCode = "201", description = "用户创建成功")
     public ResponseEntity<UserDTO> createUser(@Valid @RequestBody CreateUserRequest request) {
         UserDTO user = userService.createUser(request);
         return new ResponseEntity<>(user, HttpStatus.CREATED);
@@ -41,7 +49,13 @@ public class UserController {
      * GET /api/users/{id}
      */
     @GetMapping("/{id}")
-    public ResponseEntity<UserDTO> getUserById(@PathVariable Long id) {
+    @Operation(summary = "获取用户详情", description = "根据用户ID获取用户详细信息")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "查询成功"),
+        @ApiResponse(responseCode = "404", description = "用户不存在")
+    })
+    public ResponseEntity<UserDTO> getUserById(
+            @Parameter(description = "用户ID", required = true) @PathVariable Long id) {
         UserDTO user = userService.getUserById(id);
         return ResponseEntity.ok(user);
     }
@@ -51,6 +65,8 @@ public class UserController {
      * GET /api/users
      */
     @GetMapping
+    @Operation(summary = "获取所有用户", description = "获取系统中的所有用户列表")
+    @ApiResponse(responseCode = "200", description = "查询成功")
     public ResponseEntity<List<UserDTO>> getAllUsers() {
         List<UserDTO> users = userService.getAllUsers();
         return ResponseEntity.ok(users);

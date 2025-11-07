@@ -65,7 +65,6 @@ public class PdfService {
                 this.strokeColor = strokeColor;
                 this.fontSize = fontSize;
                 this.isBold = isBold;
-                this.renderingMode = renderingMode;
                 this.unicode = unicode;
                 this.debugInfo = debugInfo;
             }
@@ -275,7 +274,6 @@ public class PdfService {
             item.put("bold", bold != null ? bold : false);
             item.put("fontSize", fontSize != null ? fontSize : 0.0f);
             item.put("color", color != null ? color : "#000000");
-            item.put("renderingMode", renderingMode != null ? renderingMode : "FILL");
             results.add(item);
         }
 

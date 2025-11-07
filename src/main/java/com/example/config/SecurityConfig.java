@@ -52,6 +52,7 @@ public class SecurityConfig {
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     http
+        .cors(cors -> cors.configure(http)) // 启用 CORS 支持
         .csrf(csrf -> csrf.disable())
         .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .exceptionHandling(ex -> ex
@@ -59,6 +60,14 @@ public class SecurityConfig {
             .accessDeniedHandler(restAccessDeniedHandler))
         .authorizeHttpRequests(auth -> auth
             .requestMatchers("/api/auth/**", "/actuator/**").permitAll()
+            // Swagger/OpenAPI 文档路径放行
+            .requestMatchers(
+                "/v3/api-docs/**",
+                "/swagger-ui/**",
+                "/swagger-ui.html",
+                "/swagger-resources/**",
+                "/webjars/**"
+            ).permitAll()
             .anyRequest().authenticated())
         .authenticationProvider(authenticationProvider())
         .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

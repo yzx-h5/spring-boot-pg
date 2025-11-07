@@ -56,7 +56,10 @@ dependencies {
     implementation 'io.jsonwebtoken:jjwt-api:0.12.3'
     runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.3'
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.3'
-    // ========================================
+
+    // ============ Swagger/OpenAPI 文档 ============
+    // SpringDoc OpenAPI (兼容 Spring Boot 3.x 最新版本)
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.7.0'
 }
 
 dependencyManagement {
