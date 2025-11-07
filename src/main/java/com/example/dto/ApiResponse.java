@@ -1,30 +1,65 @@
 package com.example.dto;
 
-public class ApiResponse {
+import com.fasterxml.jackson.annotation.JsonInclude;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
-  private int status;
+/**
+ * 统一 API 响应格式
+ * @param <T> 数据类型
+ */
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public class ApiResponse<T> {
+
+  private int statusCode;
   private String message;
   private String path;
   private String timestamp;
-  private Object data;
+  private T data;
 
   public ApiResponse() {
+    this.timestamp = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
   }
 
-  public ApiResponse(int status, String message, String path, String timestamp, Object data) {
-    this.status = status;
+  public ApiResponse(int statusCode, String message, String path, T data) {
+    this.statusCode = statusCode;
     this.message = message;
     this.path = path;
-    this.timestamp = timestamp;
+    this.timestamp = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
     this.data = data;
   }
 
-  public int getStatus() {
-    return status;
+  // 成功响应 - 带数据
+  public static <T> ApiResponse<T> success(T data, String path) {
+    return new ApiResponse<>(200, "Success", path, data);
   }
 
-  public void setStatus(int status) {
-    this.status = status;
+  // 成功响应 - 无数据
+  public static <T> ApiResponse<T> success(String path) {
+    return new ApiResponse<>(200, "Success", path, null);
+  }
+
+  // 成功响应 - 自定义消息
+  public static <T> ApiResponse<T> success(String message, T data, String path) {
+    return new ApiResponse<>(200, message, path, data);
+  }
+
+  // 错误响应
+  public static <T> ApiResponse<T> error(int statusCode, String message, String path) {
+    return new ApiResponse<>(statusCode, message, path, null);
+  }
+
+  // 错误响应 - 带数据
+  public static <T> ApiResponse<T> error(int statusCode, String message, String path, T data) {
+    return new ApiResponse<>(statusCode, message, path, data);
+  }
+
+  public int getStatusCode() {
+    return statusCode;
+  }
+
+  public void setStatusCode(int statusCode) {
+    this.statusCode = statusCode;
   }
 
   public String getMessage() {
@@ -51,11 +86,11 @@ public class ApiResponse {
     this.timestamp = timestamp;
   }
 
-  public Object getData() {
+  public T getData() {
     return data;
   }
 
-  public void setData(Object data) {
+  public void setData(T data) {
     this.data = data;
   }
 }

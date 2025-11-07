@@ -13,8 +13,6 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Service;
 import com.example.util.JwtUtil;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -46,22 +44,18 @@ public class AuthService {
       Map<String, Object> data = new HashMap<>();
       data.put("token", token);
 
-      ApiResponse resp = new ApiResponse(
-          200,
+      ApiResponse<Map<String, Object>> resp = ApiResponse.success(
           "登录成功",
-          request.getRequestURI(),
-          LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
-          data);
+          data,
+          request.getRequestURI());
       return ResponseEntity.ok()
           .header("x-token", token)
           .body(resp);
     } catch (AuthenticationException e) {
-      ApiResponse resp = new ApiResponse(
+      ApiResponse<?> resp = ApiResponse.error(
           401,
           "用户名或密码错误",
-          request.getRequestURI(),
-          LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
-          null);
+          request.getRequestURI());
       return ResponseEntity.status(401).body(resp);
     }
   }
@@ -76,29 +70,23 @@ public class AuthService {
         String username = jwtUtil.getUsernameFromToken(token);
         Map<String, Object> data = new HashMap<>();
         data.put("username", username);
-        ApiResponse resp = new ApiResponse(
-            200,
+        ApiResponse<Map<String, Object>> resp = ApiResponse.success(
             "Token有效",
-            request.getRequestURI(),
-            LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
-            data);
+            data,
+            request.getRequestURI());
         return ResponseEntity.ok(resp);
       } else {
-        ApiResponse resp = new ApiResponse(
+        ApiResponse<?> resp = ApiResponse.error(
             401,
             "Token无效或已过期",
-            request.getRequestURI(),
-            LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
-            null);
+            request.getRequestURI());
         return ResponseEntity.status(401).body(resp);
       }
     } catch (Exception e) {
-      ApiResponse resp = new ApiResponse(
+      ApiResponse<?> resp = ApiResponse.error(
           401,
           "Token验证失败",
-          request.getRequestURI(),
-          LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
-          null);
+          request.getRequestURI());
       return ResponseEntity.status(401).body(resp);
     }
   }
@@ -110,12 +98,11 @@ public class AuthService {
     data.put("username", user.getUsername());
     data.put("email", user.getEmail());
 
-    ApiResponse resp = new ApiResponse(
-        201,
+    ApiResponse<Map<String, Object>> resp = ApiResponse.success(
         "注册成功",
-        request.getRequestURI(),
-        LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
-        data);
+        data,
+        request.getRequestURI());
+    resp.setStatusCode(201);
     return ResponseEntity.status(201).body(resp);
   }
 
@@ -131,12 +118,10 @@ public class AuthService {
       tokenBlacklistService.blacklistToken(rawToken, ttl);
     }
 
-    ApiResponse resp = new ApiResponse(
-        200,
+    ApiResponse<?> resp = ApiResponse.success(
         "退出成功",
-        request.getRequestURI(),
-        LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
-        null);
+        null,
+        request.getRequestURI());
     return ResponseEntity.ok()
         .header("x-token", "")
         .body(resp);
