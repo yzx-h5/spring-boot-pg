@@ -3,6 +3,9 @@ package com.example.util;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -13,11 +16,50 @@ import java.util.Date;
 @Component
 public class JwtUtil {
 
-  @Value("${app.jwt.secret:change-this-secret-to-a-very-long-random-string}")
+  static final String DEFAULT_SECRET = "change-this-secret-to-a-very-long-random-string";
+  private static final int MIN_SECRET_LENGTH = 32;
+  private static final Logger log = LoggerFactory.getLogger(JwtUtil.class);
+
+  @Value("${app.jwt.secret:" + DEFAULT_SECRET + "}")
   private String secret;
 
   @Value("${app.jwt.expiration-ms:86400000}") // 默认 1 天
   private long expirationMs;
+
+  @Value("${spring.profiles.active:dev}")
+  private String activeProfiles;
+
+  @PostConstruct
+  void validateConfiguration() {
+    if (secret == null || secret.isBlank()) {
+      throw new IllegalStateException("app.jwt.secret 不能为空");
+    }
+    if (DEFAULT_SECRET.equals(secret)) {
+      if (isProductionProfile()) {
+        throw new IllegalStateException("生产环境禁止使用默认 JWT 密钥");
+      }
+      log.warn("当前环境仍在使用默认 JWT 密钥，仅适合本地开发。请尽快配置 APP_JWT_SECRET。");
+    }
+    if (secret.length() < MIN_SECRET_LENGTH) {
+      throw new IllegalStateException("app.jwt.secret 长度至少需要 32 个字符");
+    }
+    if (expirationMs <= 0) {
+      throw new IllegalStateException("app.jwt.expiration-ms 必须大于 0");
+    }
+  }
+
+  private boolean isProductionProfile() {
+    if (activeProfiles == null || activeProfiles.isBlank()) {
+      return false;
+    }
+    String[] profiles = activeProfiles.split(",");
+    for (String profile : profiles) {
+      if ("prod".equalsIgnoreCase(profile.trim()) || "production".equalsIgnoreCase(profile.trim())) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   private SecretKey getSigningKey() {
     // jjwt 0.12.x 推荐使用至少 256-bit 的 key
@@ -58,5 +100,17 @@ public class JwtUtil {
         .getPayload();
     Date exp = claims.getExpiration();
     return (exp != null) ? exp.getTime() - System.currentTimeMillis() : 0L;
+  }
+
+  public String resolveToken(String authorizationHeader) {
+    if (authorizationHeader == null) {
+      return null;
+    }
+    if (authorizationHeader.startsWith("Bearer ")) {
+      String token = authorizationHeader.substring(7).trim();
+      return token.isEmpty() ? null : token;
+    }
+    String token = authorizationHeader.trim();
+    return token.isEmpty() ? null : token;
   }
 }

@@ -1,15 +1,17 @@
 package com.example.controller;
 
 import com.example.dto.CreateUserRequest;
+import com.example.dto.ApiResponse;
+import com.example.dto.PageResponse;
 import com.example.dto.UpdateUserRequest;
 import com.example.dto.UserDTO;
 import com.example.entity.User;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -38,10 +40,13 @@ public class UserController {
      */
     @PostMapping
     @Operation(summary = "创建用户", description = "创建一个新用户")
-    @ApiResponse(responseCode = "201", description = "用户创建成功")
-    public ResponseEntity<UserDTO> createUser(@Valid @RequestBody CreateUserRequest request) {
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "用户创建成功")
+    public ResponseEntity<ApiResponse<UserDTO>> createUser(@Valid @RequestBody CreateUserRequest request,
+                                                           HttpServletRequest httpRequest) {
         UserDTO user = userService.createUser(request);
-        return new ResponseEntity<>(user, HttpStatus.CREATED);
+        ApiResponse<UserDTO> response = ApiResponse.success("用户创建成功", user, httpRequest.getRequestURI());
+        response.setStatusCode(HttpStatus.CREATED.value());
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     /**
@@ -51,13 +56,14 @@ public class UserController {
     @GetMapping("/{id}")
     @Operation(summary = "获取用户详情", description = "根据用户ID获取用户详细信息")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "查询成功"),
-        @ApiResponse(responseCode = "404", description = "用户不存在")
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "查询成功"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "用户不存在")
     })
-    public ResponseEntity<UserDTO> getUserById(
-            @Parameter(description = "用户ID", required = true) @PathVariable Long id) {
+    public ResponseEntity<ApiResponse<UserDTO>> getUserById(
+            @Parameter(description = "用户ID", required = true) @PathVariable Long id,
+            HttpServletRequest request) {
         UserDTO user = userService.getUserById(id);
-        return ResponseEntity.ok(user);
+        return ResponseEntity.ok(ApiResponse.success("查询成功", user, request.getRequestURI()));
     }
 
     /**
@@ -66,10 +72,10 @@ public class UserController {
      */
     @GetMapping
     @Operation(summary = "获取所有用户", description = "获取系统中的所有用户列表")
-    @ApiResponse(responseCode = "200", description = "查询成功")
-    public ResponseEntity<List<UserDTO>> getAllUsers() {
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "查询成功")
+    public ResponseEntity<ApiResponse<List<UserDTO>>> getAllUsers(HttpServletRequest request) {
         List<UserDTO> users = userService.getAllUsers();
-        return ResponseEntity.ok(users);
+        return ResponseEntity.ok(ApiResponse.success("查询成功", users, request.getRequestURI()));
     }
     /**
      * 分页获取用户
@@ -77,14 +83,18 @@ public class UserController {
 ortBy=createdAt&direction=DESC
      */
     @GetMapping("/page")
-    public ResponseEntity<Page<UserDTO>> getUsersPage(
+    public ResponseEntity<ApiResponse<PageResponse<UserDTO>>> getUsersPage(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "createdAt") String sortBy,
-            @RequestParam(defaultValue = "DESC") String direction
+            @RequestParam(defaultValue = "DESC") String direction,
+            HttpServletRequest request
     ) {
         Page<UserDTO> users = userService.getUsersPage(page, size, sortBy, direction);
-        return ResponseEntity.ok(users);
+        return ResponseEntity.ok(ApiResponse.success(
+                "查询成功",
+                PageResponse.from(users),
+                request.getRequestURI()));
     }
 
     /**
@@ -92,13 +102,17 @@ ortBy=createdAt&direction=DESC
      * GET /api/users/status/{status}?page=0&size=10
      */
     @GetMapping("/status/{status}")
-    public ResponseEntity<Page<UserDTO>> getUsersByStatus(
+    public ResponseEntity<ApiResponse<PageResponse<UserDTO>>> getUsersByStatus(
             @PathVariable User.UserStatus status,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = "10") int size,
+            HttpServletRequest request
     ) {
         Page<UserDTO> users = userService.getUsersByStatus(status, page, size);
-        return ResponseEntity.ok(users);
+        return ResponseEntity.ok(ApiResponse.success(
+                "查询成功",
+                PageResponse.from(users),
+                request.getRequestURI()));
     }
 
     /**
@@ -106,13 +120,17 @@ ortBy=createdAt&direction=DESC
      * GET /api/users/search?keyword=john&page=0&size=10
      */
     @GetMapping("/search")
-    public ResponseEntity<Page<UserDTO>> searchUsers(
+    public ResponseEntity<ApiResponse<PageResponse<UserDTO>>> searchUsers(
             @RequestParam String keyword,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = "10") int size,
+            HttpServletRequest request
     ) {
         Page<UserDTO> users = userService.searchUsers(keyword, page, size);
-        return ResponseEntity.ok(users);
+        return ResponseEntity.ok(ApiResponse.success(
+                "查询成功",
+                PageResponse.from(users),
+                request.getRequestURI()));
     }
 
     /**
@@ -120,12 +138,13 @@ ortBy=createdAt&direction=DESC
      * PUT /api/users/{id}
      */
     @PutMapping("/{id}")
-    public ResponseEntity<UserDTO> updateUser(
+    public ResponseEntity<ApiResponse<UserDTO>> updateUser(
             @PathVariable Long id,
-            @Valid @RequestBody UpdateUserRequest request
+            @Valid @RequestBody UpdateUserRequest request,
+            HttpServletRequest httpRequest
     ) {
         UserDTO user = userService.updateUser(id, request);
-        return ResponseEntity.ok(user);
+        return ResponseEntity.ok(ApiResponse.success("用户更新成功", user, httpRequest.getRequestURI()));
     }
 
     /**
@@ -133,12 +152,13 @@ ortBy=createdAt&direction=DESC
      * DELETE /api/users/{id}
      */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Map<String, String>> deleteUser(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Map<String, String>>> deleteUser(@PathVariable Long id,
+                                                                       HttpServletRequest request) {
         userService.deleteUser(id);
         Map<String, String> response = new HashMap<>();
         response.put("message", "用户删除成功");
         response.put("id", id.toString());
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(ApiResponse.success("用户删除成功", response, request.getRequestURI()));
     }
 
     /**
@@ -146,9 +166,10 @@ ortBy=createdAt&direction=DESC
      * POST /api/users/{id}/soft-delete
      */
     @PostMapping("/{id}/soft-delete")
-    public ResponseEntity<UserDTO> softDeleteUser(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<UserDTO>> softDeleteUser(@PathVariable Long id,
+                                                               HttpServletRequest request) {
         UserDTO user = userService.softDeleteUser(id);
-        return ResponseEntity.ok(user);
+        return ResponseEntity.ok(ApiResponse.success("用户软删除成功", user, request.getRequestURI()));
     }
 
     /**
@@ -156,14 +177,13 @@ ortBy=createdAt&direction=DESC
      * GET /api/users/stats
      */
     @GetMapping("/stats")
-    public ResponseEntity<Map<String, Object>> getUserStats() {
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getUserStats(HttpServletRequest request) {
         Map<String, Object> stats = new HashMap<>();
         stats.put("totalUsers", userService.countUsers());
         stats.put("activeUsers", userService.countUsersByStatus(User.UserStatus.ACTIVE));
         stats.put("inactiveUsers", userService.countUsersByStatus(User.UserStatus.INACTIVE));
         stats.put("suspendedUsers", userService.countUsersByStatus(User.UserStatus.SUSPENDED));
         stats.put("deletedUsers", userService.countUsersByStatus(User.UserStatus.DELETED));
-        return ResponseEntity.ok(stats);
+        return ResponseEntity.ok(ApiResponse.success("查询成功", stats, request.getRequestURI()));
     }
 }
-

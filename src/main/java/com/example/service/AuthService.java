@@ -62,11 +62,9 @@ public class AuthService {
 
   public ResponseEntity<?> validateToken(String token, HttpServletRequest request) {
     try {
-      if (token.startsWith("Bearer ")) {
-        token = token.substring(7);
-      }
+      token = jwtUtil.resolveToken(token);
 
-      if (!tokenBlacklistService.isBlacklisted(token) && jwtUtil.validateToken(token)) {
+      if (token != null && !tokenBlacklistService.isBlacklisted(token) && jwtUtil.validateToken(token)) {
         String username = jwtUtil.getUsernameFromToken(token);
         Map<String, Object> data = new HashMap<>();
         data.put("username", username);
@@ -107,11 +105,7 @@ public class AuthService {
   }
 
   public ResponseEntity<?> logout(HttpServletRequest request) {
-    String auth = request.getHeader("Authorization");
-    String rawToken = null;
-    if (auth != null && auth.startsWith("Bearer ")) {
-      rawToken = auth.substring(7);
-    }
+    String rawToken = jwtUtil.resolveToken(request.getHeader("Authorization"));
 
     if (rawToken != null && jwtUtil.validateToken(rawToken)) {
       long ttl = jwtUtil.getExpirationMillis(rawToken);
