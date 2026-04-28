@@ -1,6 +1,6 @@
 package com.example.config;
 
-import com.example.dto.ApiResponse;
+import com.example.common.api.ApiResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import jakarta.servlet.http.HttpServletRequest;

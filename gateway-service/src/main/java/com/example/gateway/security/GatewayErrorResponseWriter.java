@@ -1,5 +1,6 @@
 package com.example.gateway.security;
 
+import com.example.common.web.RequestIdConstants;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -34,7 +35,7 @@ public class GatewayErrorResponseWriter {
         body.put("error", error);
         body.put("message", message);
         body.put("path", request.getRequestURI());
-        body.put("requestId", request.getAttribute(RequestIdFilter.REQUEST_ID_ATTR));
+        body.put("requestId", request.getAttribute(RequestIdConstants.REQUEST_ID_ATTR));
 
         objectMapper.writeValue(response.getWriter(), body);
     }

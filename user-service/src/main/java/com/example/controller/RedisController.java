@@ -4,7 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.example.service.RedisService;
-import com.example.dto.ApiResponse;
+import com.example.common.api.ApiResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 

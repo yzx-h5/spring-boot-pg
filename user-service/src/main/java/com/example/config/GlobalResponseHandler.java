@@ -1,6 +1,6 @@
 package com.example.config;
 
-import com.example.dto.ApiResponse;
+import com.example.common.api.ApiResponse;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.core.MethodParameter;
@@ -62,4 +62,3 @@ public class GlobalResponseHandler implements ResponseBodyAdvice<Object> {
     return apiResponse;
   }
 }
-

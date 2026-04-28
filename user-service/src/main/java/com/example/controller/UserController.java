@@ -1,7 +1,7 @@
 package com.example.controller;
 
 import com.example.dto.CreateUserRequest;
-import com.example.dto.ApiResponse;
+import com.example.common.api.ApiResponse;
 import com.example.dto.PageResponse;
 import com.example.dto.UpdateUserRequest;
 import com.example.dto.UserDTO;

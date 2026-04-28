@@ -1,5 +1,6 @@
 package com.example.gateway.security;
 
+import com.example.common.web.RequestIdConstants;
 import com.example.gateway.config.GatewayRateLimitProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
@@ -21,7 +22,7 @@ class GatewayRateLimitFilterTest {
 
         MockHttpServletRequest first = new MockHttpServletRequest("POST", "/api/auth/login");
         first.setRemoteAddr("127.0.0.1");
-        first.setAttribute(RequestIdFilter.REQUEST_ID_ATTR, "req-1");
+        first.setAttribute(RequestIdConstants.REQUEST_ID_ATTR, "req-1");
         MockHttpServletResponse firstResponse = new MockHttpServletResponse();
 
         filter.doFilter(first, firstResponse, okChain());
@@ -29,7 +30,7 @@ class GatewayRateLimitFilterTest {
 
         MockHttpServletRequest second = new MockHttpServletRequest("POST", "/api/auth/login");
         second.setRemoteAddr("127.0.0.1");
-        second.setAttribute(RequestIdFilter.REQUEST_ID_ATTR, "req-2");
+        second.setAttribute(RequestIdConstants.REQUEST_ID_ATTR, "req-2");
         MockHttpServletResponse secondResponse = new MockHttpServletResponse();
 
         filter.doFilter(second, secondResponse, okChain());
@@ -45,14 +46,14 @@ class GatewayRateLimitFilterTest {
             properties, new GatewayErrorResponseWriter(new ObjectMapper()));
 
         MockHttpServletRequest first = new MockHttpServletRequest("GET", "/api/users/stats");
-        first.setAttribute(RequestIdFilter.REQUEST_ID_ATTR, "req-3");
+        first.setAttribute(RequestIdConstants.REQUEST_ID_ATTR, "req-3");
         first.setAttribute(GatewayAuthenticationFilter.AUTHENTICATED_USER_ATTR, "alice");
         MockHttpServletResponse firstResponse = new MockHttpServletResponse();
         filter.doFilter(first, firstResponse, okChain());
         assertEquals(204, firstResponse.getStatus());
 
         MockHttpServletRequest second = new MockHttpServletRequest("GET", "/api/users/stats");
-        second.setAttribute(RequestIdFilter.REQUEST_ID_ATTR, "req-4");
+        second.setAttribute(RequestIdConstants.REQUEST_ID_ATTR, "req-4");
         second.setAttribute(GatewayAuthenticationFilter.AUTHENTICATED_USER_ATTR, "alice");
         MockHttpServletResponse secondResponse = new MockHttpServletResponse();
         filter.doFilter(second, secondResponse, okChain());

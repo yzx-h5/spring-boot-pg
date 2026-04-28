@@ -1,5 +1,6 @@
 package com.example.gateway.security;
 
+import com.example.common.web.RequestIdConstants;
 import com.example.gateway.config.GatewaySecurityProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
@@ -40,7 +41,7 @@ class GatewayAuthenticationFilterTest {
         GatewayAuthenticationFilter filter = createFilter(mock(AuthValidationClient.class));
 
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users/stats");
-        request.setAttribute(RequestIdFilter.REQUEST_ID_ATTR, "req-1");
+        request.setAttribute(RequestIdConstants.REQUEST_ID_ATTR, "req-1");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         filter.doFilter(request, response, noopChain());
@@ -56,7 +57,7 @@ class GatewayAuthenticationFilterTest {
 
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users/stats");
         request.addHeader("Authorization", "Bearer bad");
-        request.setAttribute(RequestIdFilter.REQUEST_ID_ATTR, "req-2");
+        request.setAttribute(RequestIdConstants.REQUEST_ID_ATTR, "req-2");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         filter.doFilter(request, response, noopChain());
@@ -72,7 +73,7 @@ class GatewayAuthenticationFilterTest {
 
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users/stats");
         request.addHeader("Authorization", "Bearer token");
-        request.setAttribute(RequestIdFilter.REQUEST_ID_ATTR, "req-3");
+        request.setAttribute(RequestIdConstants.REQUEST_ID_ATTR, "req-3");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         filter.doFilter(request, response, noopChain());
@@ -88,7 +89,7 @@ class GatewayAuthenticationFilterTest {
 
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users/stats");
         request.addHeader("Authorization", "Bearer ok");
-        request.setAttribute(RequestIdFilter.REQUEST_ID_ATTR, "req-4");
+        request.setAttribute(RequestIdConstants.REQUEST_ID_ATTR, "req-4");
         MockHttpServletResponse response = new MockHttpServletResponse();
         FilterChain chain = (req, resp) -> ((MockHttpServletResponse) resp).setStatus(204);
 

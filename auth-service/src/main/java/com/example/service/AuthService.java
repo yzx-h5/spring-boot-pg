@@ -1,6 +1,6 @@
 package com.example.service;
 
-import com.example.dto.ApiResponse;
+import com.example.common.api.ApiResponse;
 import com.example.dto.CreateUserRequest;
 import com.example.dto.LoginRequest;
 import com.example.util.JwtUtil;

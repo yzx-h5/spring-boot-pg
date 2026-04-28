@@ -1,6 +1,6 @@
 package com.example.controller;
 
-import com.example.dto.ApiResponse;
+import com.example.common.api.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
