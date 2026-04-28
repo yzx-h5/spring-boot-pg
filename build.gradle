@@ -1,73 +1,42 @@
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '3.5.5'
-    id 'io.spring.dependency-management' version '1.1.7'
-}
-
-ext {
-    set('springCloudVersion', "2023.0.3")
+    id 'org.springframework.boot' version '3.5.5' apply false
+    id 'io.spring.dependency-management' version '1.1.7' apply false
 }
 
 group = 'com.example'
 version = '0.0.1-SNAPSHOT'
-description = 'extraction-results'
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
+ext {
+    set('springCloudVersion', '2025.0.0')
+    set('springCloudAlibabaVersion', '2025.0.0.0')
+}
+
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'io.spring.dependency-management'
+
+    group = rootProject.group
+    version = rootProject.version
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(17)
+        }
     }
-}
 
-repositories {
-    mavenCentral()
-}
-
-dependencies {
-    implementation 'org.apache.poi:poi-ooxml:5.4.1+'
-    implementation 'org.springframework.boot:spring-boot-starter-web'
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    implementation 'org.apache.pdfbox:pdfbox:2.0.30'
-
-    // Jackson
-    implementation 'com.fasterxml.jackson.core:jackson-databind:2.15.2'
-    implementation 'com.fasterxml.jackson.core:jackson-core:2.15.2'
-    implementation 'com.fasterxml.jackson.core:jackson-annotations:2.15.2'
-
-    // PostgreSQL 驱动和 JPA
-    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-    runtimeOnly 'org.postgresql:postgresql'
-
-    // Spring Data Redis
-    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
-    implementation 'io.lettuce:lettuce-core'
-
-    // 参数校验
-    implementation 'org.springframework.boot:spring-boot-starter-validation'
-
-    // Spring Boot Actuator
-    implementation 'org.springframework.boot:spring-boot-starter-actuator'
-
-    // ============ JWT 认证相关依赖 ============
-    // Spring Security
-    implementation 'org.springframework.boot:spring-boot-starter-security'
-
-    // JWT 依赖 (使用最新版本 0.12.3，兼容 Spring Boot 3)
-    implementation 'io.jsonwebtoken:jjwt-api:0.12.3'
-    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.3'
-    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.3'
-
-    // ============ Swagger/OpenAPI 文档 ============
-    // SpringDoc OpenAPI (兼容 Spring Boot 3.x 最新版本)
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.7.0'
-}
-
-dependencyManagement {
-    imports {
-        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
+    repositories {
+        mavenCentral()
     }
-}
 
-tasks.named('test') {
-    useJUnitPlatform()
+    dependencyManagement {
+        imports {
+            mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
+            mavenBom "com.alibaba.cloud:spring-cloud-alibaba-dependencies:${springCloudAlibabaVersion}"
+        }
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+    }
 }

@@ -1,0 +1,119 @@
+spring:
+  application:
+    name: gateway-service
+  config:
+    import:
+      - optional:nacos:${spring.application.name}.yml?refreshEnabled=true
+      - optional:nacos:${spring.application.name}-${spring.profiles.active:default}.yml?refreshEnabled=true
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        group: ${NACOS_DISCOVERY_GROUP:DEFAULT_GROUP}
+        health-indicator:
+          enabled: true
+      config:
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+        group: ${NACOS_CONFIG_GROUP:DEFAULT_GROUP}
+        import-check:
+          enabled: true
+        health-indicator:
+          enabled: true
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: auth-service-route
+              uri: lb://auth-service
+              predicates:
+                - Path=/api/auth/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: authServiceCircuitBreaker
+                    statusCodes:
+                      - 500
+                      - 502
+                      - 503
+                      - 504
+            - id: user-service-api-route
+              uri: lb://user-service
+              predicates:
+                - Path=/api/users/**,/api/health/**,/api/redis/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: userServiceCircuitBreaker
+                    statusCodes:
+                      - 500
+                      - 502
+                      - 503
+                      - 504
+            - id: user-service-file-route
+              uri: lb://user-service
+              predicates:
+                - Path=/uploadPdf,/extractToJson,/extractToExcel
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: userServiceCircuitBreaker
+                    statusCodes:
+                      - 500
+                      - 502
+                      - 503
+                      - 504
+            - id: file-service-route
+              uri: lb://file-service
+              predicates:
+                - Path=/api/file-service/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: fileServiceCircuitBreaker
+                    statusCodes:
+                      - 500
+                      - 502
+                      - 503
+                      - 504
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+gateway:
+  security:
+    whitelist:
+      - /api/auth/login
+      - /api/auth/register
+      - /api/gateway/info
+      - /actuator/**
+      - /uploadPdf
+  rate-limit:
+    auth-requests-per-minute: 10
+    default-requests-per-minute: 120
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      authServiceCircuitBreaker:
+        registerHealthIndicator: true
+      userServiceCircuitBreaker:
+        registerHealthIndicator: true
+      fileServiceCircuitBreaker:
+        registerHealthIndicator: true
+  timelimiter:
+    instances:
+      authServiceCircuitBreaker:
+        timeoutDuration: 3s
+      userServiceCircuitBreaker:
+        timeoutDuration: 3s
+      fileServiceCircuitBreaker:
+        timeoutDuration: 3s
