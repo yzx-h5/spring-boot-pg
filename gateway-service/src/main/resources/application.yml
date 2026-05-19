@@ -30,7 +30,7 @@ spring:
               filters:
                 - name: CircuitBreaker
                   args:
-                    name: authServiceCircuitBreaker
+                    id: authServiceCircuitBreaker
                     statusCodes:
                       - 500
                       - 502
@@ -43,7 +43,7 @@ spring:
               filters:
                 - name: CircuitBreaker
                   args:
-                    name: userServiceCircuitBreaker
+                    id: userServiceCircuitBreaker
                     statusCodes:
                       - 500
                       - 502
@@ -56,7 +56,7 @@ spring:
               filters:
                 - name: CircuitBreaker
                   args:
-                    name: userServiceCircuitBreaker
+                    id: userServiceCircuitBreaker
                     statusCodes:
                       - 500
                       - 502
@@ -69,7 +69,7 @@ spring:
               filters:
                 - name: CircuitBreaker
                   args:
-                    name: fileServiceCircuitBreaker
+                    id: fileServiceCircuitBreaker
                     statusCodes:
                       - 500
                       - 502
@@ -108,6 +108,8 @@ gateway:
       - /api/auth/login
       - /api/auth/register
       - /api/gateway/info
+      - /api/gateway/routes
+      - /api/gateway/discovery
       - /actuator/**
       - /uploadPdf
   rate-limit:

@@ -8,7 +8,7 @@ services:
     environment:
       MODE: standalone
       NACOS_AUTH_ENABLE: "false"
-      NACOS_AUTH_TOKEN: "bXktbmFjb3MtdG9rZW4tZm9yLWxvY2FsLWRldg=="
+      NACOS_AUTH_TOKEN: "c3ByaW5nLWJvb3QtcGctbG9jYWwtbmFjb3MtdG9rZW4tMjAyNg=="
       NACOS_AUTH_IDENTITY_KEY: "serverIdentity"
       NACOS_AUTH_IDENTITY_VALUE: "security"
       PREFER_HOST_MODE: hostname

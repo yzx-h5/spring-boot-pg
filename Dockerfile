@@ -1,4 +1,4 @@
-FROM gradle:8.5-jdk17 AS builder
+FROM gradle:9.2.0-jdk25 AS builder
 
 WORKDIR /app
 
@@ -15,7 +15,7 @@ COPY user-service/src user-service/src
 
 RUN ./gradlew :user-service:clean :user-service:bootJar -x test --no-daemon
 
-FROM openjdk:17-jdk-slim
+FROM eclipse-temurin:25-jdk
 
 WORKDIR /app
 
@@ -35,6 +35,7 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
 ENTRYPOINT ["java", \
     "-XX:+UseContainerSupport", \
     "-XX:MaxRAMPercentage=75.0", \
+    "--sun-misc-unsafe-memory-access=allow", \
     "-Djava.security.egd=file:/dev/./urandom", \
     "-jar", \
     "app.jar"]

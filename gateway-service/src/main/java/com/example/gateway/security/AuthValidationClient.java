@@ -1,26 +1,38 @@
 package com.example.gateway.security;
 
+import java.net.URI;
 import java.util.Map;
-import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.cloud.client.ServiceInstance;
+import org.springframework.cloud.client.loadbalancer.LoadBalancerClient;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Component
 public class AuthValidationClient {
 
+    private static final String AUTH_SERVICE_ID = "auth-service";
+
+    private final LoadBalancerClient loadBalancerClient;
     private final RestClient restClient;
 
-    public AuthValidationClient(@Qualifier("loadBalancedRestClientBuilder") RestClient.Builder restClientBuilder) {
-        this.restClient = restClientBuilder.baseUrl("http://auth-service").build();
+    public AuthValidationClient(LoadBalancerClient loadBalancerClient) {
+        this.loadBalancerClient = loadBalancerClient;
+        this.restClient = RestClient.builder().build();
     }
 
     public AuthValidationResult validate(String authorizationHeader) {
+        ServiceInstance authService = loadBalancerClient.choose(AUTH_SERVICE_ID);
+        if (authService == null) {
+            return AuthValidationResult.unavailable("No available instances for " + AUTH_SERVICE_ID);
+        }
+
         try {
             ValidationResponse response = restClient.post()
-                .uri("/api/auth/validate")
+                .uri(authValidateUri(authService))
                 .header(HttpHeaders.AUTHORIZATION, authorizationHeader)
                 .retrieve()
                 .onStatus(HttpStatusCode::is4xxClientError, (request, resp) -> {
@@ -37,6 +49,13 @@ public class AuthValidationClient {
         } catch (RestClientException ex) {
             return AuthValidationResult.unavailable(ex.getMessage());
         }
+    }
+
+    private URI authValidateUri(ServiceInstance authService) {
+        return UriComponentsBuilder.fromUri(authService.getUri())
+            .path("/api/auth/validate")
+            .build(true)
+            .toUri();
     }
 
     record ValidationResponse(int statusCode, String message, Map<String, String> data) {
