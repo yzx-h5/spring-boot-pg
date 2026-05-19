@@ -1,9 +1,6 @@
-_# 微服务改造进行中_
+# Spring Boot PG 微服务
 
-这个仓库已经从单体 Spring Boot 工程调整为一个 Gradle 多模块工程，并完成了前两阶段的基础改造：
-
-1. 多模块拆分
-2. API Gateway + Nacos 注册中心/配置中心接入
+这是一个基于 Gradle 多模块的 Spring Boot 微服务工程，包含 API Gateway、认证服务、用户服务、文件服务和共享基础模块。
 
 ## 当前模块
 
@@ -17,19 +14,9 @@ _# 微服务改造进行中_
   - 现阶段主服务
   - 保留了原项目的大部分功能，包括用户、Redis、PDF、健康检查
 - `file-service`
-  - 文件服务占位模块，当前只提供启动入口和说明接口
+  - 文件服务模块，提供服务信息接口和 PDF 上传解析接口
 - `common-core`
-  - 未来放共享 DTO、异常、通用工具
-
-## 当前状态
-
-当前仍然是“渐进式拆分”：
-
-- `auth-service` 已经是一个真实服务
-- `user-service` 仍然保留 JWT 校验能力，用来校验来自 `auth-service` 签发的 token
-- `gateway-service` 已切到 Spring Cloud Gateway，不再使用手写 Controller 代理
-- 已接入 Nacos Discovery / Nacos Config，但远程配置内容还需要在 Nacos 中创建
-- `file-service` 目前仍然主要是骨架，PDF 相关业务还在 `user-service`
+  - 共享响应模型、请求 ID、请求日志等基础能力
 
 ## 目录结构
 
@@ -62,7 +49,7 @@ docker-compose up -d nacos postgres redis
 
 配置模板已经放在：
 
-- [infra/nacos/config](/Users/xiongwen/gitEE/spring-boot-pg/infra/nacos/config)
+- `infra/nacos/config`
 
 可以直接发布：
 
@@ -81,6 +68,21 @@ chmod +x scripts/publish-nacos-config.sh
 - `file-service.properties`
 
 ### 3. 启动网关和各业务服务
+
+```bash
+NACOS_SERVER_ADDR=127.0.0.1:8848 ./gradlew :gateway-service:bootRun
+
+NACOS_SERVER_ADDR=127.0.0.1:8848 \
+DB_USERNAME=root \
+DB_PASSWORD=Yzx1999 \
+REDIS_PASSWORD=123456 \
+./gradlew :auth-service:bootRun
+
+NACOS_SERVER_ADDR=127.0.0.1:8848 ./gradlew :user-service:bootRun
+NACOS_SERVER_ADDR=127.0.0.1:8848 ./gradlew :file-service:bootRun
+```
+
+也可以分别直接启动：
 
 ```bash
 ./gradlew :gateway-service:bootRun
@@ -107,7 +109,7 @@ chmod +x scripts/publish-nacos-config.sh
   - `/api/auth/register`
   - `/api/gateway/info`
   - `/actuator/**`
-  - `/uploadPdf`
+  - `/api/uploadPdf`
 - 其他网关路由默认要求 `Authorization` 头
 - 鉴权失败返回统一 JSON，包含 `requestId`
 - 网关响应头会回传 `X-Request-Id`
@@ -165,11 +167,9 @@ docker build -t user-service:latest .
 docker-compose -f docker-compose.app.yml up -d
 ```
 
-## 下一步建议
+## 治理约定
 
-下一步不要继续停留在“能注册能路由”，而是做真实业务迁移和治理能力建设：
-
-1. 把 `/uploadPdf` 和 JSON 处理迁到 `file-service`
-2. 在 `gateway-service` 加统一鉴权、限流、全局异常处理
-3. 把共享 DTO、JWT 工具、统一响应抽到 `common-core`
-4. 接入链路追踪、指标、日志聚合
+- 业务请求统一经由 `gateway-service` 进入。
+- 服务间调用优先使用 Nacos 服务发现。
+- 密钥、数据库密码、Redis 密码通过环境变量或 Nacos 配置注入。
+- `build/`、`.gradle/`、`.idea/` 等本地/构建产物不应提交。

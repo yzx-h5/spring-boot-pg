@@ -52,7 +52,7 @@ spring:
             - id: user-service-file-route
               uri: lb://user-service
               predicates:
-                - Path=/uploadPdf,/extractToJson,/extractToExcel
+                - Path=/api/extractToJson,/api/extractToExcel
               filters:
                 - name: CircuitBreaker
                   args:
@@ -65,7 +65,7 @@ spring:
             - id: file-service-route
               uri: lb://file-service
               predicates:
-                - Path=/api/file-service/**
+                - Path=/api/file-service/**,/api/uploadPdf
               filters:
                 - name: CircuitBreaker
                   args:
@@ -108,10 +108,8 @@ gateway:
       - /api/auth/login
       - /api/auth/register
       - /api/gateway/info
-      - /api/gateway/routes
-      - /api/gateway/discovery
       - /actuator/**
-      - /uploadPdf
+      - /api/uploadPdf
   rate-limit:
     auth-requests-per-minute: 10
     default-requests-per-minute: 120

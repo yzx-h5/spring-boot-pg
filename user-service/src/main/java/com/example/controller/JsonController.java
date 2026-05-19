@@ -6,6 +6,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -14,6 +15,7 @@ import com.example.service.JsonService;
 import java.util.Map;
 
 @RestController
+@RequestMapping("/api")
 public class JsonController {
 
     @Autowired
@@ -22,10 +24,10 @@ public class JsonController {
     @GetMapping("/extractToExcel")
     public void extractToExcel(HttpServletResponse response) throws Exception {
         Map<String, Object> result = jsonService.extractFromResources();
-        
+
         response.setContentType(MediaType.APPLICATION_OCTET_STREAM_VALUE);
         response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"extraction.xlsx\"");
-        
+
         jsonService.writeToExcel(result, response.getOutputStream());
     }
 
