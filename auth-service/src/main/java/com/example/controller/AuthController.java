@@ -1,5 +1,6 @@
 package com.example.controller;
 
+import com.example.common.api.ApiResponse;
 import com.example.dto.CreateUserRequest;
 import com.example.dto.LoginRequest;
 import com.example.service.AuthService;
@@ -23,24 +24,24 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest loginRequest, HttpServletRequest request) {
+    public ResponseEntity<ApiResponse<?>> login(@Valid @RequestBody LoginRequest loginRequest, HttpServletRequest request) {
         return authService.login(loginRequest, request);
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@Valid @RequestBody CreateUserRequest createUserRequest,
-                                      HttpServletRequest request) {
+    public ResponseEntity<ApiResponse<?>> register(@Valid @RequestBody CreateUserRequest createUserRequest,
+                                                   HttpServletRequest request) {
         return authService.register(createUserRequest, request);
     }
 
     @PostMapping("/validate")
-    public ResponseEntity<?> validateToken(@RequestHeader("Authorization") String token,
-                                           HttpServletRequest request) {
+    public ResponseEntity<ApiResponse<?>> validateToken(@RequestHeader("Authorization") String token,
+                                                        HttpServletRequest request) {
         return authService.validateToken(token, request);
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<?> logout(HttpServletRequest request) {
+    public ResponseEntity<ApiResponse<?>> logout(HttpServletRequest request) {
         return authService.logout(request);
     }
 }

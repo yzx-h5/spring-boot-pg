@@ -10,11 +10,11 @@ services:
     environment:
       - SPRING_PROFILES_ACTIVE=prod
       - DB_URL=jdbc:postgresql://postgres:5432/nest?sslmode=disable
-      - DB_USERNAME=root
-      - DB_PASSWORD=Yzx1999
+      - DB_USERNAME=${DB_USERNAME:?set DB_USERNAME in .env}
+      - DB_PASSWORD=${DB_PASSWORD:?set DB_PASSWORD in .env}
       - REDIS_HOST=spring-redis
       - REDIS_PORT=6379
-      - REDIS_PASSWORD=123456
+      - REDIS_PASSWORD=${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
     networks:
       - app_network
     depends_on:

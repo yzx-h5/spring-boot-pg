@@ -19,7 +19,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class RequestIdFilter extends OncePerRequestFilter {
 
     private static final String EXPOSE_HEADERS = "Access-Control-Expose-Headers";
-    private static final String TOKEN_HEADER = "x-token";
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -44,23 +43,19 @@ public class RequestIdFilter extends OncePerRequestFilter {
     private void exposeHeaders(HttpServletResponse response) {
         String current = response.getHeader(EXPOSE_HEADERS);
         if (current == null || current.isBlank()) {
-            response.setHeader(EXPOSE_HEADERS, RequestIdConstants.REQUEST_ID_HEADER + "," + TOKEN_HEADER);
+            response.setHeader(EXPOSE_HEADERS, RequestIdConstants.REQUEST_ID_HEADER);
             return;
         }
 
         String normalized = current.toLowerCase(Locale.ROOT);
         boolean missingRequestId = !normalized.contains(RequestIdConstants.REQUEST_ID_HEADER.toLowerCase(Locale.ROOT));
-        boolean missingToken = !normalized.contains(TOKEN_HEADER);
-        if (!missingRequestId && !missingToken) {
+        if (!missingRequestId) {
             return;
         }
 
         StringBuilder updated = new StringBuilder(current);
         if (missingRequestId) {
             updated.append(", ").append(RequestIdConstants.REQUEST_ID_HEADER);
-        }
-        if (missingToken) {
-            updated.append(", ").append(TOKEN_HEADER);
         }
         response.setHeader(EXPOSE_HEADERS, updated.toString());
     }

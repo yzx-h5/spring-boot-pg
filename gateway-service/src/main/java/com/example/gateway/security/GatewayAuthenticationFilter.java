@@ -59,7 +59,6 @@ public class GatewayAuthenticationFilter extends OncePerRequestFilter {
 
         if (validationResult.username() != null && !validationResult.username().isBlank()) {
             request.setAttribute(AUTHENTICATED_USER_ATTR, validationResult.username());
-            response.setHeader("X-Authenticated-User", validationResult.username());
         }
         filterChain.doFilter(request, response);
     }

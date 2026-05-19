@@ -1,6 +1,6 @@
 package com.example.config;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import com.example.service.CustomUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -13,23 +13,25 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import com.example.service.CustomUserDetailsService;
 
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
 
-  @Autowired
-  private CustomUserDetailsService customUserDetailsService;
+  private final CustomUserDetailsService customUserDetailsService;
+  private final JwtAuthenticationFilter jwtAuthenticationFilter;
+  private final RestAuthenticationEntryPoint restAuthenticationEntryPoint;
+  private final RestAccessDeniedHandler restAccessDeniedHandler;
 
-  @Autowired
-  private JwtAuthenticationFilter jwtAuthenticationFilter;
-
-  @Autowired
-  private RestAuthenticationEntryPoint restAuthenticationEntryPoint;
-
-  @Autowired
-  private RestAccessDeniedHandler restAccessDeniedHandler;
+  public SecurityConfig(CustomUserDetailsService customUserDetailsService,
+                        JwtAuthenticationFilter jwtAuthenticationFilter,
+                        RestAuthenticationEntryPoint restAuthenticationEntryPoint,
+                        RestAccessDeniedHandler restAccessDeniedHandler) {
+    this.customUserDetailsService = customUserDetailsService;
+    this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+    this.restAuthenticationEntryPoint = restAuthenticationEntryPoint;
+    this.restAccessDeniedHandler = restAccessDeniedHandler;
+  }
 
   @Bean
   public PasswordEncoder passwordEncoder() {

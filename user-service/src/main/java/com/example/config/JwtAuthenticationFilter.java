@@ -4,7 +4,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.example.service.TokenBlacklistService;
+import com.example.util.JwtUtil;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -12,22 +13,23 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-import com.example.util.JwtUtil;
-import com.example.service.TokenBlacklistService;
 
 import java.io.IOException;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-  @Autowired
-  private JwtUtil jwtUtil;
+  private final JwtUtil jwtUtil;
+  private final UserDetailsService userDetailsService;
+  private final TokenBlacklistService tokenBlacklistService;
 
-  @Autowired
-  private UserDetailsService userDetailsService;
-
-  @Autowired
-  private TokenBlacklistService tokenBlacklistService;
+  public JwtAuthenticationFilter(JwtUtil jwtUtil,
+                                 UserDetailsService userDetailsService,
+                                 TokenBlacklistService tokenBlacklistService) {
+    this.jwtUtil = jwtUtil;
+    this.userDetailsService = userDetailsService;
+    this.tokenBlacklistService = tokenBlacklistService;
+  }
 
   @Override
   protected void doFilterInternal(HttpServletRequest request,

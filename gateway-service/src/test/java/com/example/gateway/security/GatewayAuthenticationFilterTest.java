@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -96,7 +97,7 @@ class GatewayAuthenticationFilterTest {
         filter.doFilter(request, response, chain);
 
         assertEquals(204, response.getStatus());
-        assertEquals("alice", response.getHeader("X-Authenticated-User"));
+        assertNull(response.getHeader("X-Authenticated-User"));
     }
 
     private GatewayAuthenticationFilter createFilter(AuthValidationClient client) {

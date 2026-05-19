@@ -33,6 +33,8 @@ public class UserDTO {
 
     private User.UserStatus status;
 
+    private User.UserRole role;
+
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
@@ -49,6 +51,7 @@ public class UserDTO {
         this.lastName = user.getLastName();
         this.phone = user.getPhone();
         this.status = user.getStatus();
+        this.role = user.getRole() == null ? User.UserRole.USER : user.getRole();
         this.createdAt = user.getCreatedAt();
         this.updatedAt = user.getUpdatedAt();
     }
@@ -110,6 +113,14 @@ public class UserDTO {
         this.status = status;
     }
 
+    public User.UserRole getRole() {
+        return role;
+    }
+
+    public void setRole(User.UserRole role) {
+        this.role = role;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -126,4 +137,3 @@ public class UserDTO {
         this.updatedAt = updatedAt;
     }
 }
-

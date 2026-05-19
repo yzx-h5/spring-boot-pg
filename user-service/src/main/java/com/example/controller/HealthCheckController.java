@@ -1,8 +1,9 @@
 package com.example.controller;
 
+import com.example.common.api.ApiResponse;
 import com.example.common.api.ApiStatus;
 import com.example.service.HealthCheckService;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,62 +19,69 @@ import java.util.Map;
 @RequestMapping("/api/health")
 public class HealthCheckController {
 
-    @Autowired
-    private HealthCheckService healthCheckService;
+    private final HealthCheckService healthCheckService;
+
+    public HealthCheckController(HealthCheckService healthCheckService) {
+        this.healthCheckService = healthCheckService;
+    }
 
     /**
      * 完整健康检查
      */
     @GetMapping
-    public ResponseEntity<Map<String, Object>> healthCheck() {
+    public ResponseEntity<ApiResponse<Map<String, Object>>> healthCheck(HttpServletRequest request) {
         Map<String, Object> response = healthCheckService.performFullHealthCheck();
         boolean healthy = (Boolean) response.get("healthy");
         
         ApiStatus status = healthy ? ApiStatus.SUCCESS : ApiStatus.SERVICE_UNAVAILABLE;
-        return ResponseEntity.status(status.httpStatus()).body(response);
+        return ResponseEntity.status(status.httpStatus())
+                .body(ApiResponse.of(status, status.defaultMessage(), response, request.getRequestURI()));
     }
 
     /**
      * 仅检查数据库
      */
     @GetMapping("/db")
-    public ResponseEntity<Map<String, Object>> checkDatabase() {
+    public ResponseEntity<ApiResponse<Map<String, Object>>> checkDatabase(HttpServletRequest request) {
         Map<String, Object> dbStatus = healthCheckService.checkDatabase();
         boolean healthy = (Boolean) dbStatus.get("healthy");
         
         ApiStatus status = healthy ? ApiStatus.SUCCESS : ApiStatus.SERVICE_UNAVAILABLE;
-        return ResponseEntity.status(status.httpStatus()).body(dbStatus);
+        return ResponseEntity.status(status.httpStatus())
+                .body(ApiResponse.of(status, status.defaultMessage(), dbStatus, request.getRequestURI()));
     }
 
     /**
      * 仅检查 Redis
      */
     @GetMapping("/redis")
-    public ResponseEntity<Map<String, Object>> checkRedis() {
+    public ResponseEntity<ApiResponse<Map<String, Object>>> checkRedis(HttpServletRequest request) {
         Map<String, Object> redisStatus = healthCheckService.checkRedis();
         boolean healthy = (Boolean) redisStatus.get("healthy");
         
         ApiStatus status = healthy ? ApiStatus.SUCCESS : ApiStatus.SERVICE_UNAVAILABLE;
-        return ResponseEntity.status(status.httpStatus()).body(redisStatus);
+        return ResponseEntity.status(status.httpStatus())
+                .body(ApiResponse.of(status, status.defaultMessage(), redisStatus, request.getRequestURI()));
     }
 
     /**
      * 简单的存活检查（用于负载均衡器）
      */
     @GetMapping("/alive")
-    public ResponseEntity<Map<String, String>> alive() {
-        return ResponseEntity.ok(healthCheckService.checkAlive());
+    public ResponseEntity<ApiResponse<Map<String, String>>> alive(HttpServletRequest request) {
+        return ResponseEntity.ok(ApiResponse.success("存活检查通过", healthCheckService.checkAlive(), request.getRequestURI()));
     }
 
     /**
      * 就绪检查（检查所有依赖服务）
      */
     @GetMapping("/ready")
-    public ResponseEntity<Map<String, Object>> ready() {
+    public ResponseEntity<ApiResponse<Map<String, Object>>> ready(HttpServletRequest request) {
         Map<String, Object> response = healthCheckService.checkReadiness();
         boolean ready = (Boolean) response.get("ready");
         
         ApiStatus status = ready ? ApiStatus.SUCCESS : ApiStatus.SERVICE_UNAVAILABLE;
-        return ResponseEntity.status(status.httpStatus()).body(response);
+        return ResponseEntity.status(status.httpStatus())
+                .body(ApiResponse.of(status, status.defaultMessage(), response, request.getRequestURI()));
     }
 }

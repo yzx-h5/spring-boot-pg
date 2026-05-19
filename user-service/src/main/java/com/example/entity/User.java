@@ -42,6 +42,10 @@ public class User {
     @Column(nullable = false, length = 20)
     private UserStatus status = UserStatus.ACTIVE;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private UserRole role = UserRole.USER;
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -125,6 +129,14 @@ public class User {
         this.status = status;
     }
 
+    public UserRole getRole() {
+        return role;
+    }
+
+    public void setRole(UserRole role) {
+        this.role = role;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -150,5 +162,9 @@ public class User {
         SUSPENDED, // 已暂停
         DELETED    // 已删除
     }
-}
 
+    public enum UserRole {
+        USER,
+        ADMIN
+    }
+}

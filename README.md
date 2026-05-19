@@ -69,13 +69,20 @@ chmod +x scripts/publish-nacos-config.sh
 
 ### 3. 启动网关和各业务服务
 
+先准备本地环境变量文件：
+
+```bash
+cp .env.example .env
+# 按你的本地数据库、Redis 和 JWT 配置修改 .env
+```
+
 ```bash
 NACOS_SERVER_ADDR=127.0.0.1:8848 ./gradlew :gateway-service:bootRun
 
 NACOS_SERVER_ADDR=127.0.0.1:8848 \
-DB_USERNAME=root \
-DB_PASSWORD=Yzx1999 \
-REDIS_PASSWORD=123456 \
+DB_USERNAME=your-db-user \
+DB_PASSWORD=your-db-password \
+REDIS_PASSWORD=your-redis-password \
 ./gradlew :auth-service:bootRun
 
 NACOS_SERVER_ADDR=127.0.0.1:8848 ./gradlew :user-service:bootRun

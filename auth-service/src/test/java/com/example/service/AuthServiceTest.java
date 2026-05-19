@@ -1,10 +1,10 @@
 package com.example.service;
 
 import com.example.common.api.ApiResponse;
+import com.example.dto.LoginTokenResponse;
 import com.example.dto.LoginRequest;
 import com.example.util.JwtUtil;
 import jakarta.servlet.http.HttpServletRequest;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -29,7 +29,7 @@ class AuthServiceTest {
         authenticationManager, jwtUtil, authUserService, tokenBlacklistService);
 
     @Test
-    void loginReturnsTokenInBodyAndHeader() {
+    void loginReturnsTokenInBodyWithoutExposingHeader() {
         LoginRequest loginRequest = new LoginRequest("alice", "password");
         HttpServletRequest request = mock(HttpServletRequest.class);
         Authentication authentication = mock(Authentication.class);
@@ -42,12 +42,13 @@ class AuthServiceTest {
         ResponseEntity<?> response = authService.login(loginRequest, request);
 
         assertEquals(200, response.getStatusCode().value());
-        assertEquals("jwt-token", response.getHeaders().getFirst("x-token"));
+        assertNull(response.getHeaders().getFirst("x-token"));
+        assertEquals("no-store", response.getHeaders().getCacheControl());
 
         ApiResponse<?> body = assertInstanceOf(ApiResponse.class, response.getBody());
         assertEquals("登录成功", body.getMessage());
-        assertInstanceOf(Map.class, body.getData());
-        assertEquals("jwt-token", ((Map<?, ?>) body.getData()).get("token"));
+        LoginTokenResponse data = assertInstanceOf(LoginTokenResponse.class, body.getData());
+        assertEquals("jwt-token", data.token());
     }
 
     @Test
@@ -80,6 +81,7 @@ class AuthServiceTest {
 
         verify(tokenBlacklistService).blacklistToken("jwt-token", 5_000L);
         assertEquals(200, response.getStatusCode().value());
-        assertEquals("", response.getHeaders().getFirst("x-token"));
+        assertNull(response.getHeaders().getFirst("x-token"));
+        assertEquals("no-store", response.getHeaders().getCacheControl());
     }
 }

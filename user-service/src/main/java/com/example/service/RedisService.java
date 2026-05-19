@@ -2,19 +2,19 @@ package com.example.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
-
-import java.time.Duration;
 
 @Service
 public class RedisService {
 
     private static final Logger logger = LoggerFactory.getLogger(RedisService.class);
 
-    @Autowired
-    private RedisTemplate<String, Object> redisTemplate;
+    private final RedisTemplate<String, Object> redisTemplate;
+
+    public RedisService(RedisTemplate<String, Object> redisTemplate) {
+        this.redisTemplate = redisTemplate;
+    }
 
     /**
      * 设置键值对
@@ -28,20 +28,6 @@ public class RedisService {
             throw e;
         }
     }
-
-    /**
-     * 设置键值对（带过期时间）
-     */
-    public void setWithExpire(String key, Object value, long seconds) {
-        try {
-            redisTemplate.opsForValue().set(key, value, Duration.ofSeconds(seconds));
-            logger.info("Redis SET 成功（{}秒后过期）: {} = {}", seconds, key, value);
-        } catch (Exception e) {
-            logger.error("Redis SET 失败: {}", e.getMessage());
-            throw e;
-        }
-    }
-
     /**
      * 获取值
      */
@@ -63,7 +49,7 @@ public class RedisService {
         try {
             Boolean result = redisTemplate.delete(key);
             logger.info("Redis DELETE: {} = {}", key, result);
-            return result != null && result;
+            return result;
         } catch (Exception e) {
             logger.error("Redis DELETE 失败: {}", e.getMessage());
             throw e;
@@ -77,7 +63,7 @@ public class RedisService {
         try {
             Boolean result = redisTemplate.hasKey(key);
             logger.info("Redis EXISTS: {} = {}", key, result);
-            return result != null && result;
+            return result;
         } catch (Exception e) {
             logger.error("Redis EXISTS 失败: {}", e.getMessage());
             throw e;
@@ -100,4 +86,3 @@ public class RedisService {
         }
     }
 }
-

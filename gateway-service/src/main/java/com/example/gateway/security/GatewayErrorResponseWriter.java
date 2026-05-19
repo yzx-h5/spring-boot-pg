@@ -1,14 +1,12 @@
 package com.example.gateway.security;
 
+import com.example.common.api.ApiResponse;
 import com.example.common.api.ApiStatus;
 import com.example.common.web.RequestIdConstants;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.time.OffsetDateTime;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
@@ -29,13 +27,11 @@ public class GatewayErrorResponseWriter {
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
 
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("timestamp", OffsetDateTime.now().toString());
-        body.put("status", status.code());
-        body.put("error", status.reasonPhrase());
-        body.put("message", message);
-        body.put("path", request.getRequestURI());
-        body.put("requestId", request.getAttribute(RequestIdConstants.REQUEST_ID_ATTR));
+        ApiResponse<Object> body = ApiResponse.error(status, message, request.getRequestURI());
+        Object requestId = request.getAttribute(RequestIdConstants.REQUEST_ID_ATTR);
+        if (requestId instanceof String requestIdValue) {
+            body.setRequestId(requestIdValue);
+        }
 
         objectMapper.writeValue(response.getWriter(), body);
     }

@@ -47,6 +47,10 @@ public class User {
     @Column(nullable = false, length = 20)
     private UserStatus status = UserStatus.ACTIVE;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private UserRole role = UserRole.USER;
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -57,6 +61,10 @@ public class User {
 
     public enum UserStatus {
         ACTIVE, INACTIVE, SUSPENDED, DELETED
+    }
+
+    public enum UserRole {
+        USER, ADMIN
     }
 
     public Long getId() {
@@ -117,5 +125,13 @@ public class User {
 
     public void setStatus(UserStatus status) {
         this.status = status;
+    }
+
+    public UserRole getRole() {
+        return role;
+    }
+
+    public void setRole(UserRole role) {
+        this.role = role;
     }
 }

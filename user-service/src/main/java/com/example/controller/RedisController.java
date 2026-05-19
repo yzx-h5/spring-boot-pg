@@ -1,19 +1,20 @@
 package com.example.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import com.example.common.api.ApiResponse;
+import com.example.service.RedisService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import com.example.service.RedisService;
-import com.example.common.api.ApiResponse;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/api/redis")
 public class RedisController {
 
-    @Autowired
-    private RedisService redisService;
+    private final RedisService redisService;
+
+    public RedisController(RedisService redisService) {
+        this.redisService = redisService;
+    }
 
     @GetMapping("/ping")
     public ResponseEntity<ApiResponse<String>> ping(HttpServletRequest request) {

@@ -23,10 +23,12 @@ public class CustomUserDetailsService implements UserDetailsService {
         User user = userRepository.findByUsername(username)
             .orElseThrow(() -> new UsernameNotFoundException("用户不存在: " + username));
 
+        User.UserRole role = user.getRole() == null ? User.UserRole.USER : user.getRole();
+
         return org.springframework.security.core.userdetails.User
             .withUsername(user.getUsername())
             .password(user.getPassword())
-            .authorities(List.of(new SimpleGrantedAuthority("ROLE_USER")))
+            .authorities(List.of(new SimpleGrantedAuthority("ROLE_" + role.name())))
             .accountExpired(false)
             .accountLocked(user.getStatus() == User.UserStatus.SUSPENDED)
             .credentialsExpired(false)

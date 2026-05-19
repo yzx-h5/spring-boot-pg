@@ -2,7 +2,6 @@ package com.example.config;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.actuate.health.Health;
 import org.springframework.boot.actuate.health.HealthIndicator;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -20,11 +19,13 @@ public class CustomHealthIndicator implements HealthIndicator {
 
     private static final Logger logger = LoggerFactory.getLogger(CustomHealthIndicator.class);
 
-    @Autowired
-    private DataSource dataSource;
+    private final DataSource dataSource;
+    private final RedisConnectionFactory redisConnectionFactory;
 
-    @Autowired
-    private RedisConnectionFactory redisConnectionFactory;
+    public CustomHealthIndicator(DataSource dataSource, RedisConnectionFactory redisConnectionFactory) {
+        this.dataSource = dataSource;
+        this.redisConnectionFactory = redisConnectionFactory;
+    }
 
     @Override
     public Health health() {
@@ -80,4 +81,3 @@ public class CustomHealthIndicator implements HealthIndicator {
         }
     }
 }
-

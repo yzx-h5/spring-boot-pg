@@ -2,7 +2,6 @@ package com.example.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.stereotype.Service;
 
@@ -22,11 +21,13 @@ public class HealthCheckService {
 
     private static final Logger logger = LoggerFactory.getLogger(HealthCheckService.class);
 
-    @Autowired
-    private DataSource dataSource;
+    private final DataSource dataSource;
+    private final RedisConnectionFactory redisConnectionFactory;
 
-    @Autowired
-    private RedisConnectionFactory redisConnectionFactory;
+    public HealthCheckService(DataSource dataSource, RedisConnectionFactory redisConnectionFactory) {
+        this.dataSource = dataSource;
+        this.redisConnectionFactory = redisConnectionFactory;
+    }
 
     /**
      * 完整健康检查
@@ -193,4 +194,3 @@ public class HealthCheckService {
         return url.replaceAll("(password=)[^&]+", "$1***");
     }
 }
-

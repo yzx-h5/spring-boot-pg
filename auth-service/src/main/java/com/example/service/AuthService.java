@@ -3,11 +3,14 @@ package com.example.service;
 import com.example.common.api.ApiResponse;
 import com.example.common.api.ApiStatus;
 import com.example.dto.CreateUserRequest;
+import com.example.dto.LoginTokenResponse;
 import com.example.dto.LoginRequest;
+import com.example.dto.RegisterResponse;
+import com.example.dto.TokenValidationResponse;
 import com.example.util.JwtUtil;
 import jakarta.servlet.http.HttpServletRequest;
-import java.util.HashMap;
-import java.util.Map;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -33,28 +36,26 @@ public class AuthService {
         this.tokenBlacklistService = tokenBlacklistService;
     }
 
-    public ResponseEntity<?> login(LoginRequest loginRequest, HttpServletRequest request) {
+    public ResponseEntity<ApiResponse<?>> login(LoginRequest loginRequest, HttpServletRequest request) {
         try {
             Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
             String token = jwtUtil.generateToken(authentication.getName());
 
-            Map<String, Object> data = new HashMap<>();
-            data.put("token", token);
-            ApiResponse<Map<String, Object>> resp = ApiResponse.success("登录成功", data, request.getRequestURI());
-            return ResponseEntity.ok().header("x-token", token).body(resp);
+            LoginTokenResponse data = new LoginTokenResponse(token);
+            ApiResponse<?> resp = ApiResponse.success("登录成功", data, request.getRequestURI());
+            return noStore(ResponseEntity.ok()).body(resp);
         } catch (AuthenticationException e) {
             ApiResponse<?> resp = ApiResponse.error(ApiStatus.UNAUTHORIZED, "用户名或密码错误", request.getRequestURI());
             return ResponseEntity.status(ApiStatus.UNAUTHORIZED.httpStatus()).body(resp);
         }
     }
 
-    public ResponseEntity<?> validateToken(String token, HttpServletRequest request) {
+    public ResponseEntity<ApiResponse<?>> validateToken(String token, HttpServletRequest request) {
         try {
             token = jwtUtil.resolveToken(token);
             if (token != null && !tokenBlacklistService.isBlacklisted(token) && jwtUtil.validateToken(token)) {
-                Map<String, Object> data = new HashMap<>();
-                data.put("username", jwtUtil.getUsernameFromToken(token));
+                TokenValidationResponse data = new TokenValidationResponse(jwtUtil.getUsernameFromToken(token));
                 return ResponseEntity.ok(ApiResponse.success("Token有效", data, request.getRequestURI()));
             }
             return ResponseEntity.status(ApiStatus.UNAUTHORIZED.httpStatus())
@@ -65,25 +66,27 @@ public class AuthService {
         }
     }
 
-    public ResponseEntity<?> register(CreateUserRequest createUserRequest, HttpServletRequest request) {
+    public ResponseEntity<ApiResponse<?>> register(CreateUserRequest createUserRequest, HttpServletRequest request) {
         var user = authUserService.createUser(createUserRequest);
-        Map<String, Object> data = new HashMap<>();
-        data.put("id", user.getId());
-        data.put("username", user.getUsername());
-        data.put("email", user.getEmail());
+        RegisterResponse data = new RegisterResponse(user.getId(), user.getUsername(), user.getEmail());
 
-        ApiResponse<Map<String, Object>> resp = ApiResponse.success(
+        ApiResponse<?> resp = ApiResponse.success(
             ApiStatus.CREATED, "注册成功", data, request.getRequestURI());
         return ResponseEntity.status(ApiStatus.CREATED.httpStatus()).body(resp);
     }
 
-    public ResponseEntity<?> logout(HttpServletRequest request) {
+    public ResponseEntity<ApiResponse<?>> logout(HttpServletRequest request) {
         String rawToken = jwtUtil.resolveToken(request.getHeader("Authorization"));
         if (rawToken != null && jwtUtil.validateToken(rawToken)) {
             tokenBlacklistService.blacklistToken(rawToken, jwtUtil.getExpirationMillis(rawToken));
         }
-        return ResponseEntity.ok()
-            .header("x-token", "")
+        return noStore(ResponseEntity.ok())
             .body(ApiResponse.success("退出成功", null, request.getRequestURI()));
+    }
+
+    private ResponseEntity.BodyBuilder noStore(ResponseEntity.BodyBuilder builder) {
+        return builder
+            .cacheControl(CacheControl.noStore())
+            .header(HttpHeaders.PRAGMA, "no-cache");
     }
 }

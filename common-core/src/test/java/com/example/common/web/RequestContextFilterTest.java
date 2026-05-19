@@ -23,7 +23,7 @@ class RequestContextFilterTest {
         assertThat(response.getHeader(RequestIdConstants.REQUEST_ID_HEADER)).isNotBlank();
         assertThat(response.getHeader("Access-Control-Expose-Headers"))
             .contains(RequestIdConstants.REQUEST_ID_HEADER)
-            .contains("x-token");
+            .doesNotContain("x-token");
         assertThat(RequestIdHolder.getCurrentRequestId()).isNull();
     }
 }

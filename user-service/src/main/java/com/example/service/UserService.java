@@ -6,7 +6,7 @@ import com.example.dto.UserDTO;
 import com.example.entity.User;
 import com.example.exception.ResourceNotFoundException;
 import com.example.exception.DuplicateResourceException;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -26,11 +26,13 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class UserService {
 
-  @Autowired
-  private UserRepository userRepository;
+  private final UserRepository userRepository;
+  private final PasswordEncoder passwordEncoder;
 
-  @Autowired
-  private PasswordEncoder passwordEncoder;
+  public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    this.userRepository = userRepository;
+    this.passwordEncoder = passwordEncoder;
+  }
 
   /**
    * 创建用户
@@ -56,6 +58,7 @@ public class UserService {
     user.setLastName(request.getLastName());
     user.setPhone(request.getPhone());
     user.setStatus(User.UserStatus.ACTIVE);
+    user.setRole(User.UserRole.USER);
 
     // 保存到数据库
     User savedUser = userRepository.save(user);
@@ -120,7 +123,7 @@ public class UserService {
    * 更新用户
    */
   @Transactional
-  public UserDTO updateUser(Long id, UpdateUserRequest request) {
+  public UserDTO updateUser(Long id, UpdateUserRequest request, boolean allowStatusChange) {
     User user = userRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("用户不存在,ID: " + id));
 
@@ -141,6 +144,9 @@ public class UserService {
     }
     if (request.getPhone() != null) {
       user.setPhone(request.getPhone());
+    }
+    if (request.getStatus() != null && !allowStatusChange) {
+      throw new AccessDeniedException("只有管理员可以修改用户状态");
     }
     if (request.getStatus() != null) {
       user.setStatus(request.getStatus());

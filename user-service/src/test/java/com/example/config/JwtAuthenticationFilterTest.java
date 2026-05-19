@@ -11,7 +11,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -21,16 +20,11 @@ import static org.mockito.Mockito.when;
 
 class JwtAuthenticationFilterTest {
 
-  private final JwtAuthenticationFilter filter = new JwtAuthenticationFilter();
   private final JwtUtil jwtUtil = mock(JwtUtil.class);
   private final UserDetailsService userDetailsService = mock(UserDetailsService.class);
   private final TokenBlacklistService tokenBlacklistService = mock(TokenBlacklistService.class);
-
-  JwtAuthenticationFilterTest() {
-    ReflectionTestUtils.setField(filter, "jwtUtil", jwtUtil);
-    ReflectionTestUtils.setField(filter, "userDetailsService", userDetailsService);
-    ReflectionTestUtils.setField(filter, "tokenBlacklistService", tokenBlacklistService);
-  }
+  private final JwtAuthenticationFilter filter = new JwtAuthenticationFilter(
+      jwtUtil, userDetailsService, tokenBlacklistService);
 
   @AfterEach
   void clearSecurityContext() {

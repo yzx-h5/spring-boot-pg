@@ -20,7 +20,6 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.util.ReflectionTestUtils.setField;
 
 class UserControllerTest {
 
@@ -29,8 +28,7 @@ class UserControllerTest {
 
   @BeforeEach
   void setUp() {
-    UserController controller = new UserController();
-    setField(controller, "userService", userService);
+    UserController controller = new UserController(userService);
     mockMvc = MockMvcBuilders.standaloneSetup(controller)
         .setControllerAdvice(new GlobalExceptionHandler())
         .build();

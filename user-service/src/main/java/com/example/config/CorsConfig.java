@@ -21,7 +21,7 @@ public class CorsConfig {
     @Value("${app.cors.allowed-origins:*}")
     private String allowedOrigins;
 
-    @Value("${app.cors.allow-credentials:true}")
+    @Value("${app.cors.allow-credentials:false}")
     private Boolean allowCredentials;
 
     @Value("${app.cors.max-age:3600}")
@@ -55,7 +55,6 @@ public class CorsConfig {
         config.setMaxAge(maxAge);
         
         // 允许浏览器访问的响应头
-        config.addExposedHeader("Authorization");
         config.addExposedHeader("Content-Type");
         config.addExposedHeader("X-Requested-With");
         
@@ -66,4 +65,3 @@ public class CorsConfig {
         return new CorsFilter(source);
     }
 }
-

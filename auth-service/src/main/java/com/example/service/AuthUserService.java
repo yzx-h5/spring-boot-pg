@@ -37,6 +37,7 @@ public class AuthUserService {
         user.setLastName(request.getLastName());
         user.setPhone(request.getPhone());
         user.setStatus(User.UserStatus.ACTIVE);
+        user.setRole(User.UserRole.USER);
 
         return new UserDTO(userRepository.save(user));
     }
