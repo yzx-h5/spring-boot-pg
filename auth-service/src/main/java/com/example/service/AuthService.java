@@ -1,6 +1,7 @@
 package com.example.service;
 
 import com.example.common.api.ApiResponse;
+import com.example.common.api.ApiStatus;
 import com.example.dto.CreateUserRequest;
 import com.example.dto.LoginRequest;
 import com.example.util.JwtUtil;
@@ -43,8 +44,8 @@ public class AuthService {
             ApiResponse<Map<String, Object>> resp = ApiResponse.success("登录成功", data, request.getRequestURI());
             return ResponseEntity.ok().header("x-token", token).body(resp);
         } catch (AuthenticationException e) {
-            ApiResponse<?> resp = ApiResponse.error(401, "用户名或密码错误", request.getRequestURI());
-            return ResponseEntity.status(401).body(resp);
+            ApiResponse<?> resp = ApiResponse.error(ApiStatus.UNAUTHORIZED, "用户名或密码错误", request.getRequestURI());
+            return ResponseEntity.status(ApiStatus.UNAUTHORIZED.httpStatus()).body(resp);
         }
     }
 
@@ -56,11 +57,11 @@ public class AuthService {
                 data.put("username", jwtUtil.getUsernameFromToken(token));
                 return ResponseEntity.ok(ApiResponse.success("Token有效", data, request.getRequestURI()));
             }
-            return ResponseEntity.status(401)
-                .body(ApiResponse.error(401, "Token无效或已过期", request.getRequestURI()));
+            return ResponseEntity.status(ApiStatus.UNAUTHORIZED.httpStatus())
+                .body(ApiResponse.error(ApiStatus.UNAUTHORIZED, "Token无效或已过期", request.getRequestURI()));
         } catch (Exception e) {
-            return ResponseEntity.status(401)
-                .body(ApiResponse.error(401, "Token验证失败", request.getRequestURI()));
+            return ResponseEntity.status(ApiStatus.UNAUTHORIZED.httpStatus())
+                .body(ApiResponse.error(ApiStatus.UNAUTHORIZED, "Token验证失败", request.getRequestURI()));
         }
     }
 
@@ -71,9 +72,9 @@ public class AuthService {
         data.put("username", user.getUsername());
         data.put("email", user.getEmail());
 
-        ApiResponse<Map<String, Object>> resp = ApiResponse.success("注册成功", data, request.getRequestURI());
-        resp.setStatusCode(201);
-        return ResponseEntity.status(201).body(resp);
+        ApiResponse<Map<String, Object>> resp = ApiResponse.success(
+            ApiStatus.CREATED, "注册成功", data, request.getRequestURI());
+        return ResponseEntity.status(ApiStatus.CREATED.httpStatus()).body(resp);
     }
 
     public ResponseEntity<?> logout(HttpServletRequest request) {

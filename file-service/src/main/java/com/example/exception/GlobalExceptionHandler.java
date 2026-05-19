@@ -1,13 +1,13 @@
 package com.example.exception;
 
 import com.example.common.api.ApiResponse;
+import com.example.common.api.ApiStatus;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -41,30 +41,29 @@ public class GlobalExceptionHandler {
             MaxUploadSizeExceededException ex,
             HttpServletRequest request) {
         ApiResponse<Object> response = ApiResponse.error(
-                HttpStatus.PAYLOAD_TOO_LARGE.value(),
+                ApiStatus.PAYLOAD_TOO_LARGE,
                 "上传文件过大，单个文件不能超过 20MB",
                 request.getRequestURI()
         );
-        return new ResponseEntity<>(response, HttpStatus.PAYLOAD_TOO_LARGE);
+        return new ResponseEntity<>(response, ApiStatus.PAYLOAD_TOO_LARGE.httpStatus());
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Object>> handleGenericException(Exception ex, HttpServletRequest request) {
         log.error("Unhandled exception on {}", request.getRequestURI(), ex);
         ApiResponse<Object> response = ApiResponse.error(
-                HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                "服务器内部错误",
+                ApiStatus.INTERNAL_SERVER_ERROR,
                 request.getRequestURI()
         );
-        return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+        return new ResponseEntity<>(response, ApiStatus.INTERNAL_SERVER_ERROR.httpStatus());
     }
 
     private ResponseEntity<ApiResponse<Object>> badRequest(String message, HttpServletRequest request) {
         ApiResponse<Object> response = ApiResponse.error(
-                HttpStatus.BAD_REQUEST.value(),
+                ApiStatus.BAD_REQUEST,
                 message,
                 request.getRequestURI()
         );
-        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(response, ApiStatus.BAD_REQUEST.httpStatus());
     }
 }

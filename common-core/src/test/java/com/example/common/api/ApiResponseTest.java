@@ -20,4 +20,13 @@ class ApiResponseTest {
             MDC.clear();
         }
     }
+
+    @Test
+    void shouldCreateResponseFromApiStatus() {
+        ApiResponse<String> response = ApiResponse.error(ApiStatus.UNAUTHORIZED, "Token无效", "/auth/validate");
+
+        assertThat(response.getStatusCode()).isEqualTo(401);
+        assertThat(response.getMessage()).isEqualTo("Token无效");
+        assertThat(ApiStatus.UNAUTHORIZED.httpStatus().value()).isEqualTo(401);
+    }
 }

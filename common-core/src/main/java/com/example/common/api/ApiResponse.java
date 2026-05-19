@@ -29,15 +29,27 @@ public class ApiResponse<T> {
     }
 
     public static <T> ApiResponse<T> success(T data, String path) {
-        return new ApiResponse<>(200, "Success", path, data);
+        return of(ApiStatus.SUCCESS, data, path);
     }
 
     public static <T> ApiResponse<T> success(String path) {
-        return new ApiResponse<>(200, "Success", path, null);
+        return of(ApiStatus.SUCCESS, null, path);
     }
 
     public static <T> ApiResponse<T> success(String message, T data, String path) {
-        return new ApiResponse<>(200, message, path, data);
+        return of(ApiStatus.SUCCESS, message, data, path);
+    }
+
+    public static <T> ApiResponse<T> success(ApiStatus status, String message, T data, String path) {
+        return of(status, message, data, path);
+    }
+
+    public static <T> ApiResponse<T> of(ApiStatus status, T data, String path) {
+        return of(status, status.defaultMessage(), data, path);
+    }
+
+    public static <T> ApiResponse<T> of(ApiStatus status, String message, T data, String path) {
+        return new ApiResponse<>(status.code(), message, path, data);
     }
 
     public static <T> ApiResponse<T> error(int statusCode, String message, String path) {
@@ -46,6 +58,18 @@ public class ApiResponse<T> {
 
     public static <T> ApiResponse<T> error(int statusCode, String message, String path, T data) {
         return new ApiResponse<>(statusCode, message, path, data);
+    }
+
+    public static <T> ApiResponse<T> error(ApiStatus status, String path) {
+        return error(status, status.defaultMessage(), path);
+    }
+
+    public static <T> ApiResponse<T> error(ApiStatus status, String message, String path) {
+        return of(status, message, null, path);
+    }
+
+    public static <T> ApiResponse<T> error(ApiStatus status, String message, String path, T data) {
+        return of(status, message, data, path);
     }
 
     public int getStatusCode() {

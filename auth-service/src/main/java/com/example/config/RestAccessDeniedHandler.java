@@ -1,6 +1,7 @@
 package com.example.config;
 
 import com.example.common.api.ApiResponse;
+import com.example.common.api.ApiStatus;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,10 +20,10 @@ public class RestAccessDeniedHandler implements AccessDeniedHandler {
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response,
                        AccessDeniedException accessDeniedException) throws IOException {
-        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        response.setStatus(ApiStatus.FORBIDDEN.code());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
         objectMapper.writeValue(response.getOutputStream(),
-            ApiResponse.error(HttpServletResponse.SC_FORBIDDEN, "没有访问权限", request.getRequestURI()));
+            ApiResponse.error(ApiStatus.FORBIDDEN, "没有访问权限", request.getRequestURI()));
     }
 }

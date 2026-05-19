@@ -1,6 +1,7 @@
 package com.example.config;
 
 import com.example.common.api.ApiResponse;
+import com.example.common.api.ApiStatus;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,10 +20,10 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response,
                          AuthenticationException authException) throws IOException {
-        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setStatus(ApiStatus.UNAUTHORIZED.code());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
         objectMapper.writeValue(response.getOutputStream(),
-            ApiResponse.error(HttpServletResponse.SC_UNAUTHORIZED, "未认证或令牌无效", request.getRequestURI()));
+            ApiResponse.error(ApiStatus.UNAUTHORIZED, "未认证或令牌无效", request.getRequestURI()));
     }
 }

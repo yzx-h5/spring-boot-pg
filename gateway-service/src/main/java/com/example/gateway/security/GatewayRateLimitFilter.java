@@ -1,5 +1,6 @@
 package com.example.gateway.security;
 
+import com.example.common.api.ApiStatus;
 import com.example.gateway.config.GatewayRateLimitProperties;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -53,7 +54,7 @@ public class GatewayRateLimitFilter extends OncePerRequestFilter {
         if (!probe.isConsumed()) {
             response.setHeader(RETRY_AFTER_HEADER,
                 Long.toString(TimeUnit.NANOSECONDS.toSeconds(probe.getNanosToWaitForRefill()) + 1));
-            errorResponseWriter.write(request, response, 429, "Too Many Requests", "Rate limit exceeded");
+            errorResponseWriter.write(request, response, ApiStatus.TOO_MANY_REQUESTS, "Rate limit exceeded");
             return;
         }
 

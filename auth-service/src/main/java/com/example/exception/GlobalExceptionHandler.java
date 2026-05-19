@@ -1,12 +1,12 @@
 package com.example.exception;
 
 import com.example.common.api.ApiResponse;
+import com.example.common.api.ApiStatus;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.HashMap;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -22,8 +22,8 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Object>> handleDuplicateResource(DuplicateResourceException ex,
                                                                        HttpServletRequest request) {
         return new ResponseEntity<>(
-            ApiResponse.error(HttpStatus.CONFLICT.value(), ex.getMessage(), request.getRequestURI()),
-            HttpStatus.CONFLICT);
+            ApiResponse.error(ApiStatus.CONFLICT, ex.getMessage(), request.getRequestURI()),
+            ApiStatus.CONFLICT.httpStatus());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -35,23 +35,23 @@ public class GlobalExceptionHandler {
             errors.put(fieldName, error.getDefaultMessage());
         });
         return new ResponseEntity<>(
-            ApiResponse.error(HttpStatus.BAD_REQUEST.value(), "参数校验失败", request.getRequestURI(), errors),
-            HttpStatus.BAD_REQUEST);
+            ApiResponse.error(ApiStatus.BAD_REQUEST, "参数校验失败", request.getRequestURI(), errors),
+            ApiStatus.BAD_REQUEST.httpStatus());
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiResponse<Object>> handleIllegalArgument(IllegalArgumentException ex,
                                                                      HttpServletRequest request) {
         return new ResponseEntity<>(
-            ApiResponse.error(HttpStatus.BAD_REQUEST.value(), ex.getMessage(), request.getRequestURI()),
-            HttpStatus.BAD_REQUEST);
+            ApiResponse.error(ApiStatus.BAD_REQUEST, ex.getMessage(), request.getRequestURI()),
+            ApiStatus.BAD_REQUEST.httpStatus());
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Object>> handleGenericException(Exception ex, HttpServletRequest request) {
         log.error("Unhandled exception on {}", request.getRequestURI(), ex);
         return new ResponseEntity<>(
-            ApiResponse.error(HttpStatus.INTERNAL_SERVER_ERROR.value(), "服务器内部错误", request.getRequestURI()),
-            HttpStatus.INTERNAL_SERVER_ERROR);
+            ApiResponse.error(ApiStatus.INTERNAL_SERVER_ERROR, request.getRequestURI()),
+            ApiStatus.INTERNAL_SERVER_ERROR.httpStatus());
     }
 }

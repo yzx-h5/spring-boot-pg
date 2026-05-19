@@ -1,5 +1,6 @@
 package com.example.gateway.security;
 
+import com.example.common.api.ApiStatus;
 import com.example.gateway.config.GatewaySecurityProperties;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -41,18 +42,18 @@ public class GatewayAuthenticationFilter extends OncePerRequestFilter {
 
         String authorization = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (authorization == null || authorization.isBlank()) {
-            errorResponseWriter.write(request, response, 401, "Unauthorized", "Missing Authorization header");
+            errorResponseWriter.write(request, response, ApiStatus.UNAUTHORIZED, "Missing Authorization header");
             return;
         }
 
         AuthValidationResult validationResult = authValidationClient.validate(authorization);
         if (validationResult.serviceUnavailable()) {
-            errorResponseWriter.write(request, response, 502, "Bad Gateway",
+            errorResponseWriter.write(request, response, ApiStatus.BAD_GATEWAY,
                 "Authentication service unavailable");
             return;
         }
         if (!validationResult.valid()) {
-            errorResponseWriter.write(request, response, 401, "Unauthorized", "Invalid or expired token");
+            errorResponseWriter.write(request, response, ApiStatus.UNAUTHORIZED, "Invalid or expired token");
             return;
         }
 

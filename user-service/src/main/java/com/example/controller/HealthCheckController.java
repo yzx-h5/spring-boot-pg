@@ -1,12 +1,12 @@
 package com.example.controller;
 
+import com.example.common.api.ApiStatus;
+import com.example.service.HealthCheckService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import com.example.service.HealthCheckService;
 
 import java.util.Map;
 
@@ -29,8 +29,8 @@ public class HealthCheckController {
         Map<String, Object> response = healthCheckService.performFullHealthCheck();
         boolean healthy = (Boolean) response.get("healthy");
         
-        HttpStatus status = healthy ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE;
-        return ResponseEntity.status(status).body(response);
+        ApiStatus status = healthy ? ApiStatus.SUCCESS : ApiStatus.SERVICE_UNAVAILABLE;
+        return ResponseEntity.status(status.httpStatus()).body(response);
     }
 
     /**
@@ -41,8 +41,8 @@ public class HealthCheckController {
         Map<String, Object> dbStatus = healthCheckService.checkDatabase();
         boolean healthy = (Boolean) dbStatus.get("healthy");
         
-        HttpStatus status = healthy ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE;
-        return ResponseEntity.status(status).body(dbStatus);
+        ApiStatus status = healthy ? ApiStatus.SUCCESS : ApiStatus.SERVICE_UNAVAILABLE;
+        return ResponseEntity.status(status.httpStatus()).body(dbStatus);
     }
 
     /**
@@ -53,8 +53,8 @@ public class HealthCheckController {
         Map<String, Object> redisStatus = healthCheckService.checkRedis();
         boolean healthy = (Boolean) redisStatus.get("healthy");
         
-        HttpStatus status = healthy ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE;
-        return ResponseEntity.status(status).body(redisStatus);
+        ApiStatus status = healthy ? ApiStatus.SUCCESS : ApiStatus.SERVICE_UNAVAILABLE;
+        return ResponseEntity.status(status.httpStatus()).body(redisStatus);
     }
 
     /**
@@ -73,8 +73,7 @@ public class HealthCheckController {
         Map<String, Object> response = healthCheckService.checkReadiness();
         boolean ready = (Boolean) response.get("ready");
         
-        HttpStatus status = ready ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE;
-        return ResponseEntity.status(status).body(response);
+        ApiStatus status = ready ? ApiStatus.SUCCESS : ApiStatus.SERVICE_UNAVAILABLE;
+        return ResponseEntity.status(status.httpStatus()).body(response);
     }
 }
-

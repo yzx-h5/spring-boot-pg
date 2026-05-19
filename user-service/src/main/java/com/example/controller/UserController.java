@@ -2,6 +2,7 @@ package com.example.controller;
 
 import com.example.dto.CreateUserRequest;
 import com.example.common.api.ApiResponse;
+import com.example.common.api.ApiStatus;
 import com.example.dto.PageResponse;
 import com.example.dto.UpdateUserRequest;
 import com.example.dto.UserDTO;
@@ -14,7 +15,6 @@ import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.example.service.UserService;
@@ -44,9 +44,9 @@ public class UserController {
     public ResponseEntity<ApiResponse<UserDTO>> createUser(@Valid @RequestBody CreateUserRequest request,
                                                            HttpServletRequest httpRequest) {
         UserDTO user = userService.createUser(request);
-        ApiResponse<UserDTO> response = ApiResponse.success("用户创建成功", user, httpRequest.getRequestURI());
-        response.setStatusCode(HttpStatus.CREATED.value());
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
+        ApiResponse<UserDTO> response = ApiResponse.success(
+                ApiStatus.CREATED, "用户创建成功", user, httpRequest.getRequestURI());
+        return new ResponseEntity<>(response, ApiStatus.CREATED.httpStatus());
     }
 
     /**

@@ -1,13 +1,13 @@
 package com.example.exception;
 
 import com.example.common.api.ApiResponse;
+import com.example.common.api.ApiStatus;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import java.util.HashMap;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -35,11 +35,11 @@ public class GlobalExceptionHandler {
             ResourceNotFoundException ex, 
             HttpServletRequest request) {
         ApiResponse<Object> response = ApiResponse.error(
-                HttpStatus.NOT_FOUND.value(),
+                ApiStatus.NOT_FOUND,
                 ex.getMessage(),
                 request.getRequestURI()
         );
-        return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+        return new ResponseEntity<>(response, ApiStatus.NOT_FOUND.httpStatus());
     }
 
     /**
@@ -50,11 +50,11 @@ public class GlobalExceptionHandler {
             DuplicateResourceException ex,
             HttpServletRequest request) {
         ApiResponse<Object> response = ApiResponse.error(
-                HttpStatus.CONFLICT.value(),
+                ApiStatus.CONFLICT,
                 ex.getMessage(),
                 request.getRequestURI()
         );
-        return new ResponseEntity<>(response, HttpStatus.CONFLICT);
+        return new ResponseEntity<>(response, ApiStatus.CONFLICT.httpStatus());
     }
 
     /**
@@ -72,12 +72,12 @@ public class GlobalExceptionHandler {
         });
 
         ApiResponse<Map<String, String>> response = ApiResponse.error(
-                HttpStatus.BAD_REQUEST.value(),
+                ApiStatus.BAD_REQUEST,
                 "参数校验失败",
                 request.getRequestURI(),
                 errors
         );
-        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(response, ApiStatus.BAD_REQUEST.httpStatus());
     }
 
     /**
@@ -88,11 +88,11 @@ public class GlobalExceptionHandler {
             MissingServletRequestParameterException ex,
             HttpServletRequest request) {
         ApiResponse<Object> response = ApiResponse.error(
-                HttpStatus.BAD_REQUEST.value(),
+                ApiStatus.BAD_REQUEST,
                 "缺少必填参数: " + ex.getParameterName(),
                 request.getRequestURI()
         );
-        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(response, ApiStatus.BAD_REQUEST.httpStatus());
     }
 
     /**
@@ -103,11 +103,11 @@ public class GlobalExceptionHandler {
             MethodArgumentTypeMismatchException ex,
             HttpServletRequest request) {
         ApiResponse<Object> response = ApiResponse.error(
-                HttpStatus.BAD_REQUEST.value(),
+                ApiStatus.BAD_REQUEST,
                 "参数类型错误: " + ex.getName(),
                 request.getRequestURI()
         );
-        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(response, ApiStatus.BAD_REQUEST.httpStatus());
     }
 
     /**
@@ -118,11 +118,11 @@ public class GlobalExceptionHandler {
             HttpMessageNotReadableException ex,
             HttpServletRequest request) {
         ApiResponse<Object> response = ApiResponse.error(
-                HttpStatus.BAD_REQUEST.value(),
+                ApiStatus.BAD_REQUEST,
                 "请求体格式错误",
                 request.getRequestURI()
         );
-        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(response, ApiStatus.BAD_REQUEST.httpStatus());
     }
 
     /**
@@ -133,11 +133,11 @@ public class GlobalExceptionHandler {
             BadCredentialsException ex,
             HttpServletRequest request) {
         ApiResponse<Object> response = ApiResponse.error(
-                HttpStatus.UNAUTHORIZED.value(),
+                ApiStatus.UNAUTHORIZED,
                 "用户名或密码错误",
                 request.getRequestURI()
         );
-        return new ResponseEntity<>(response, HttpStatus.UNAUTHORIZED);
+        return new ResponseEntity<>(response, ApiStatus.UNAUTHORIZED.httpStatus());
     }
 
     /**
@@ -148,11 +148,11 @@ public class GlobalExceptionHandler {
             AccessDeniedException ex,
             HttpServletRequest request) {
         ApiResponse<Object> response = ApiResponse.error(
-                HttpStatus.FORBIDDEN.value(),
+                ApiStatus.FORBIDDEN,
                 "没有访问权限",
                 request.getRequestURI()
         );
-        return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
+        return new ResponseEntity<>(response, ApiStatus.FORBIDDEN.httpStatus());
     }
 
     /**
@@ -163,11 +163,11 @@ public class GlobalExceptionHandler {
             IllegalArgumentException ex,
             HttpServletRequest request) {
         ApiResponse<Object> response = ApiResponse.error(
-                HttpStatus.BAD_REQUEST.value(),
+                ApiStatus.BAD_REQUEST,
                 ex.getMessage(),
                 request.getRequestURI()
         );
-        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(response, ApiStatus.BAD_REQUEST.httpStatus());
     }
 
     /**
@@ -178,11 +178,11 @@ public class GlobalExceptionHandler {
             MaxUploadSizeExceededException ex,
             HttpServletRequest request) {
         ApiResponse<Object> response = ApiResponse.error(
-                HttpStatus.PAYLOAD_TOO_LARGE.value(),
+                ApiStatus.PAYLOAD_TOO_LARGE,
                 "上传文件过大，单个文件不能超过 20MB",
                 request.getRequestURI()
         );
-        return new ResponseEntity<>(response, HttpStatus.PAYLOAD_TOO_LARGE);
+        return new ResponseEntity<>(response, ApiStatus.PAYLOAD_TOO_LARGE.httpStatus());
     }
 
     /**
@@ -195,10 +195,9 @@ public class GlobalExceptionHandler {
         log.error("Unhandled exception on {}", request.getRequestURI(), ex);
         
         ApiResponse<Object> response = ApiResponse.error(
-                HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                "服务器内部错误",
+                ApiStatus.INTERNAL_SERVER_ERROR,
                 request.getRequestURI()
         );
-        return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+        return new ResponseEntity<>(response, ApiStatus.INTERNAL_SERVER_ERROR.httpStatus());
     }
 }
