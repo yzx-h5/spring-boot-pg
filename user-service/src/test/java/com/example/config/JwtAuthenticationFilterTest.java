@@ -1,7 +1,8 @@
 package com.example.config;
 
-import com.example.service.TokenBlacklistService;
-import com.example.util.JwtUtil;
+import com.example.common.security.JwtAuthenticationFilter;
+import com.example.common.security.JwtUtil;
+import com.example.common.security.TokenBlacklistService;
 import jakarta.servlet.FilterChain;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;

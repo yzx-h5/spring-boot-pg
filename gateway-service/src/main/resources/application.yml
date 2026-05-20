@@ -49,23 +49,10 @@ spring:
                       - 502
                       - 503
                       - 504
-            - id: user-service-file-route
-              uri: lb://user-service
-              predicates:
-                - Path=/api/extractToJson,/api/extractToExcel
-              filters:
-                - name: CircuitBreaker
-                  args:
-                    id: userServiceCircuitBreaker
-                    statusCodes:
-                      - 500
-                      - 502
-                      - 503
-                      - 504
             - id: file-service-route
               uri: lb://file-service
               predicates:
-                - Path=/api/file-service/**,/api/uploadPdf
+                - Path=/api/file-service/**,/api/uploadPdf,/api/extractToJson,/api/extractToExcel
               filters:
                 - name: CircuitBreaker
                   args:

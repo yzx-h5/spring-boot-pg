@@ -1,9 +1,10 @@
 package com.example.controller;
 
 import com.example.common.api.ApiResponse;
-import com.example.service.JsonService;
+import com.example.service.JsonExtractService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.Map;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -14,26 +15,24 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.Map;
-
 @RestController
 @RequestMapping("/api")
-public class JsonController {
+public class JsonExtractController {
 
-    private final JsonService jsonService;
+    private final JsonExtractService jsonExtractService;
 
-    public JsonController(JsonService jsonService) {
-        this.jsonService = jsonService;
+    public JsonExtractController(JsonExtractService jsonExtractService) {
+        this.jsonExtractService = jsonExtractService;
     }
 
     @GetMapping("/extractToExcel")
     public void extractToExcel(HttpServletResponse response) throws Exception {
-        Map<String, Object> result = jsonService.extractFromResources();
+        Map<String, Object> result = jsonExtractService.extractFromResources();
 
         response.setContentType(MediaType.APPLICATION_OCTET_STREAM_VALUE);
         response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"extraction.xlsx\"");
 
-        jsonService.writeToExcel(result, response.getOutputStream());
+        jsonExtractService.writeToExcel(result, response.getOutputStream());
     }
 
     @PostMapping("/extractToJson")
@@ -42,8 +41,9 @@ public class JsonController {
             @RequestParam("configFile") MultipartFile configFile,
             HttpServletRequest request
     ) throws Exception {
-        Map<String, Object> data = jsonService.extractData(jsonFile.getInputStream(), configFile.getInputStream());
+        Map<String, Object> data = jsonExtractService.extractData(
+                jsonFile.getInputStream(),
+                configFile.getInputStream());
         return ResponseEntity.ok(ApiResponse.success("JSON 提取成功", data, request.getRequestURI()));
     }
-
 }

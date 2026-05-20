@@ -1,29 +1,115 @@
-version: '3.8'
-
 services:
-  app:
+  gateway-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: gateway-service
+    image: gateway-service:latest
+    container_name: gateway-service
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: 8080
+      NACOS_SERVER_ADDR: spring-nacos:8848
+      NACOS_NAMESPACE: public
+      NACOS_CONFIG_GROUP: DEFAULT_GROUP
+      NACOS_DISCOVERY_GROUP: DEFAULT_GROUP
+    networks:
+      - app_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health/readiness"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: auth-service
+    image: auth-service:latest
+    container_name: auth-service
+    restart: always
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: 8082
+      NACOS_SERVER_ADDR: spring-nacos:8848
+      NACOS_NAMESPACE: public
+      NACOS_CONFIG_GROUP: DEFAULT_GROUP
+      NACOS_DISCOVERY_GROUP: DEFAULT_GROUP
+      DB_URL: jdbc:postgresql://spring-postgres:5432/${DB_NAME:-nest}?sslmode=disable
+      DB_USERNAME: ${DB_USERNAME:?set DB_USERNAME in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      REDIS_HOST: spring-redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+      APP_JWT_SECRET: ${APP_JWT_SECRET:?set APP_JWT_SECRET in .env}
+    networks:
+      - app_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8082/actuator/health/readiness"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  user-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: user-service
     image: user-service:latest
     container_name: user-service
     restart: always
-    ports:
-      - "8081:8081"
     environment:
-      - SPRING_PROFILES_ACTIVE=prod
-      - DB_URL=jdbc:postgresql://postgres:5432/nest?sslmode=disable
-      - DB_USERNAME=${DB_USERNAME:?set DB_USERNAME in .env}
-      - DB_PASSWORD=${DB_PASSWORD:?set DB_PASSWORD in .env}
-      - REDIS_HOST=spring-redis
-      - REDIS_PORT=6379
-      - REDIS_PASSWORD=${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: 8081
+      NACOS_SERVER_ADDR: spring-nacos:8848
+      NACOS_NAMESPACE: public
+      NACOS_CONFIG_GROUP: DEFAULT_GROUP
+      NACOS_DISCOVERY_GROUP: DEFAULT_GROUP
+      DB_URL: jdbc:postgresql://spring-postgres:5432/${DB_NAME:-nest}?sslmode=disable
+      DB_USERNAME: ${DB_USERNAME:?set DB_USERNAME in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      REDIS_HOST: spring-redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+      APP_JWT_SECRET: ${APP_JWT_SECRET:?set APP_JWT_SECRET in .env}
     networks:
       - app_network
-    depends_on:
-      spring-postgres:
-        condition: service_healthy
-      spring-redis:
-        condition: service_started
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8081/api/health/alive"]
+      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health/readiness"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  file-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_NAME: file-service
+    image: file-service:latest
+    container_name: file-service
+    restart: always
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: 8083
+      NACOS_SERVER_ADDR: spring-nacos:8848
+      NACOS_NAMESPACE: public
+      NACOS_CONFIG_GROUP: DEFAULT_GROUP
+      NACOS_DISCOVERY_GROUP: DEFAULT_GROUP
+    networks:
+      - app_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/actuator/health/readiness"]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -32,3 +118,4 @@ services:
 networks:
   app_network:
     external: true
+    name: spring-boot-pg-network

@@ -1,5 +1,6 @@
 package com.example.util;
 
+import com.example.common.security.JwtUtil;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 

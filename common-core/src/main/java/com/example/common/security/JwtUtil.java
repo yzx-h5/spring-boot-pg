@@ -1,4 +1,4 @@
-package com.example.util;
+package com.example.common.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class JwtUtil {
 
-    static final String DEFAULT_SECRET = "change-this-secret-to-a-very-long-random-string";
+    public static final String DEFAULT_SECRET = "change-this-secret-to-a-very-long-random-string";
     private static final int MIN_SECRET_LENGTH = 32;
     private static final Logger log = LoggerFactory.getLogger(JwtUtil.class);
 
@@ -29,7 +29,7 @@ public class JwtUtil {
     private String activeProfiles;
 
     @PostConstruct
-    void validateConfiguration() {
+    public void validateConfiguration() {
         if (secret == null || secret.isBlank()) {
             throw new IllegalStateException("app.jwt.secret 不能为空");
         }

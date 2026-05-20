@@ -1,0 +1,25 @@
+[Unit]
+Description=Spring Boot PG %i service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=spring
+Group=spring
+WorkingDirectory=/opt/spring-boot-pg
+Environment=APP_HOME=/opt/spring-boot-pg
+Environment=JAVA_BIN=/usr/bin/java
+EnvironmentFile=-/etc/spring-boot-pg/common.env
+EnvironmentFile=-/etc/spring-boot-pg/%i.env
+ExecStart=/opt/spring-boot-pg/bin/run-service.sh %i
+SuccessExitStatus=143
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+StandardOutput=journal
+StandardError=journal
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

@@ -1,4 +1,4 @@
-package com.example.config;
+package com.example.common.security;
 
 import com.example.common.api.ApiResponse;
 import com.example.common.api.ApiStatus;

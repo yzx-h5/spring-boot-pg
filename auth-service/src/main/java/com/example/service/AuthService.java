@@ -2,12 +2,13 @@ package com.example.service;
 
 import com.example.common.api.ApiResponse;
 import com.example.common.api.ApiStatus;
+import com.example.common.security.JwtUtil;
+import com.example.common.security.TokenBlacklistService;
 import com.example.dto.CreateUserRequest;
-import com.example.dto.LoginTokenResponse;
 import com.example.dto.LoginRequest;
+import com.example.dto.LoginTokenResponse;
 import com.example.dto.RegisterResponse;
 import com.example.dto.TokenValidationResponse;
-import com.example.util.JwtUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;

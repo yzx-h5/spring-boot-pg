@@ -1,9 +1,8 @@
 package com.example.service;
 
+import com.example.common.security.SecurityUserDetailsFactory;
 import com.example.entity.User;
 import com.example.repository.UserRepository;
-import java.util.List;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -25,14 +24,12 @@ public class CustomUserDetailsService implements UserDetailsService {
 
         User.UserRole role = user.getRole() == null ? User.UserRole.USER : user.getRole();
 
-        return org.springframework.security.core.userdetails.User
-            .withUsername(user.getUsername())
-            .password(user.getPassword())
-            .authorities(List.of(new SimpleGrantedAuthority("ROLE_" + role.name())))
-            .accountExpired(false)
-            .accountLocked(user.getStatus() == User.UserStatus.SUSPENDED)
-            .credentialsExpired(false)
-            .disabled(user.getStatus() != User.UserStatus.ACTIVE)
-            .build();
+        return SecurityUserDetailsFactory.create(
+            user.getUsername(),
+            user.getPassword(),
+            role.name(),
+            user.getStatus() == User.UserStatus.SUSPENDED,
+            user.getStatus() != User.UserStatus.ACTIVE
+        );
     }
 }

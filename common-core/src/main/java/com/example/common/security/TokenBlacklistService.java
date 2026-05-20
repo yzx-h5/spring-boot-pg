@@ -1,4 +1,4 @@
-package com.example.service;
+package com.example.common.security;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 public class TokenBlacklistService {
 
     private static final String KEY_PREFIX = "jwt:blacklist:";
+
     private final StringRedisTemplate stringRedisTemplate;
 
     public TokenBlacklistService(StringRedisTemplate stringRedisTemplate) {

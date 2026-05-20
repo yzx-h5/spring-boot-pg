@@ -1,9 +1,10 @@
 package com.example.service;
 
 import com.example.common.api.ApiResponse;
+import com.example.common.security.JwtUtil;
+import com.example.common.security.TokenBlacklistService;
 import com.example.dto.LoginTokenResponse;
 import com.example.dto.LoginRequest;
-import com.example.util.JwtUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;

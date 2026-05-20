@@ -1,7 +1,5 @@
-package com.example.config;
+package com.example.common.security;
 
-import com.example.service.TokenBlacklistService;
-import com.example.util.JwtUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

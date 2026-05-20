@@ -64,4 +64,5 @@ volumes:
 
 networks:
   app_network:
+    name: spring-boot-pg-network
     driver: bridge
